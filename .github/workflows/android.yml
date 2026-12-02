@@ -1,0 +1,81 @@
+# Builds the Android app (APK) in the cloud.
+# On every update to main it publishes the APK on the "Android app" release page,
+# so Emma, Yannick and Marcus always download the newest version from the same link:
+# https://github.com/wallstedtmarcus143-cpu/southline-calculator/releases/latest/download/Southline.apk
+name: Android app
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["public/**", "android/**", "package.json", "package-lock.json", "capacitor.config.json", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_BUILD_NUMBER: ${{ github.run_number }}
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install
+        run: npm ci
+
+      - name: Copy the web app into the Android project
+        run: npx cap sync android
+
+      - name: Unpack the signing key
+        if: env.HAS_KEY == 'true'
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/southline.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/southline.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=southline-android" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=southline" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=southline-android" >> "$GITHUB_ENV"
+
+      - name: Build
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Name the APK
+        run: |
+          mkdir -p out
+          if [ "$HAS_KEY" = "true" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk out/Southline.apk
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret yet, so this APK is unsigned and only proves the build works."
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/Southline-unsigned.apk
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: southline-android-${{ github.run_number }}
+          path: out/*.apk
+
+      - name: Publish on the release page
+        if: env.HAS_KEY == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "Southline Android app" --notes "Download Southline.apk below and open it on your Android phone." --latest
+          gh release edit android --notes "Southline for Android, build ${{ github.run_number }}. Download Southline.apk below and open it on your phone. Installing it again updates the app and keeps you signed in." --latest
+          gh release upload android out/Southline.apk --clobber
