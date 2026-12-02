@@ -20,8 +20,8 @@ var I={
 function ic(n){if(n==="cal")return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="4"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg>';return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>'}
 
 var TOOLS=[
- {id:"flip",t:"Buy, renovate and sell",d:"Full deal sheet for a villa project: costs, profit, ROI, yield, photos and map. Saved and shared.",cta:"Open projects"},
  {id:"cal",t:"Team calendar",d:"Viewings, notary dates and site visits for all three of you, with reminders on your phone.",cta:"Open calendar"},
+ {id:"flip",t:"Buy, renovate and sell",d:"Full deal sheet for a villa project: costs, profit, ROI, yield, photos and map. Saved and shared.",cta:"Open projects"},
  {id:"offer",t:"Maximum offer",d:"The most you can pay and still hit your target return, from the expected sale price.",cta:"Work out an offer"},
  {id:"sale",t:"Selling a property",d:"What you keep from a sale after agent fees, plusvalía, tax on the gain and the mortgage.",cta:"Calculate a sale"},
  {id:"rent",t:"Buy to rent",d:"Rental yield, yearly cash flow and return on your cash, with or without a mortgage.",cta:"Calculate rental"}
