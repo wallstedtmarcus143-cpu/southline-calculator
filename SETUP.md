@@ -31,3 +31,9 @@ Already connected. I put the code in a private repository in your account and pu
 - **Computer:** open the link in Chrome or Edge and click the install icon in the address bar, or the **Install app** button in the app.
 
 Sign in once on each device. The app then opens full screen from its own icon, without the browser bar, and changes show up on all three phones straight away.
+
+## 5. Reminders and phone calendars (one time)
+
+Open Supabase, then **SQL Editor**, then **New query**. Paste everything from `supabase/setup-reminders.sql` and press **Run**. This turns on:
+- the **iPhone / Mac, Google and Outlook** buttons in the Team calendar, which add the shared calendar to your own calendar app, and
+- **push reminders**: tap **Turn on reminders** in the Team calendar on each phone (iPhone: open the app from its Home Screen icon first).

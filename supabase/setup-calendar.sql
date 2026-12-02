@@ -1,3 +1,4 @@
+-- NOTE: setup-reminders.sql now includes everything in this file plus push reminders. Run that one instead.
 -- Southline team calendar: lets each person subscribe to the shared calendar in their phone's calendar app.
 -- Paste into Supabase > SQL Editor > New query and press Run. Running it twice is safe.
 -- (The calendar itself already works without this; this step is only for the phone calendar link.)
