@@ -51,10 +51,10 @@ insert into public.docs (collection, id, data, updated_by) values
     "name": "New project", "location": "Las lolas", "status": "Evaluating", "portfolioId": "",
     "mapLink": "https://maps.app.goo.gl/tNHPaGei8hZRCLfLA?g_st=ic", "geo": null,
     "createdBy": "", "updatedBy": "", "example": false,
-    "purchasePrice": 1000000, "itpPct": 7, "legalFees": 1.5, "buyFees": 0,
+    "purchasePrice": 1000000, "itpPct": 7, "legalFees": 0, "buyFees": 0,
     "renovation": 350000, "professional": 28000, "holding": 20000,
     "salePrice": 2100000, "sellPct": 5, "months": 18, "notes": "", "photos": [],
-    "manual": {"buyFees": true, "legalFees": true},
+    "manual": {"buyFees": true},
     "createdAt": 1796227110458, "updatedAt": 1796229174896
   }'::jsonb, null)
 on conflict (collection, id) do nothing;

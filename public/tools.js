@@ -79,7 +79,7 @@ function renderHome(){
 function comingUp(){
   var C=window.SouthlineCal;if(!C)return "";var up=C.upcoming(4);
   return '<div class="card glass fade cup"><div class="card-h"><h3>Coming up</h3><button type="button" class="linkish" data-go="cal">Calendar '+ic("arrow")+'</button></div>'+
-    (up.length?'<div class="evlist">'+up.map(function(e){return '<button type="button" class="evrow" data-ev-home="'+esc(e.id)+'" style="--c:'+e.color+'"><span class="evt"><b>'+esc(e.day)+'</b><span>'+esc(e.time)+'</span></span><span class="evm"><b>'+esc(e.title)+'</b><span>'+esc([e.type,e.project].filter(Boolean).join(" · "))+'</span></span><span class="evw">'+e.who.map(function(p){return '<span class="mini-av" title="'+esc(p)+'">'+esc(p[0])+'</span>'}).join("")+'</span></button>'}).join("")+'</div>'
+    (up.length?'<div class="evlist">'+up.map(function(e){return '<button type="button" class="evrow" data-ev-home="'+esc(e.id)+'" style="--c:'+e.color+'"><span class="evt"><b>'+esc(e.day)+'</b><span>'+esc(e.time)+'</span></span><span class="evm"><b>'+esc(e.title)+'</b><span>'+esc([e.type,e.project].filter(Boolean).join(" · "))+'</span></span><span class="evw">'+e.who.map(function(p){return '<span class="mini-av" role="img" title="'+esc(p)+'" aria-label="'+esc(p)+'">'+esc(p[0])+'</span>'}).join("")+'</span></button>'}).join("")+'</div>'
       :'<p class="tip">'+(C.loaded()?'Nothing planned yet. Add viewings, notary dates and site visits in the <b>Team calendar</b>.':'Loading the calendar…')+'</p>')+'</div>';
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-ev-home]");if(!b)return;setView("cal");window.SouthlineCal.open(b.getAttribute("data-ev-home"))});
@@ -93,8 +93,8 @@ var CALC={
  sale:{
   intro:"Work out what you keep when you sell. Fill in what you know; blanks count as zero.",
   groups:[
-   {t:"The sale",c:"#E8CF9C",f:[{k:"sale",l:"Sale price",u:"€",d:2000000},{k:"sellPct",l:"Agent and sale fees",s:"% of the sale price",u:"%",d:5}]},
-   {t:"What it cost you",c:"#EFEAE2",f:[{k:"buy",l:"Original purchase price",u:"€",d:1200000},{k:"buyCosts",l:"Buying costs paid",s:"Transfer tax, notary, registry, lawyer",u:"€",d:100000},{k:"works",l:"Renovation and improvements",s:"Invoiced works add to your cost",u:"€",d:350000}]},
+   {t:"The sale",c:"#E8CF9C",f:[{k:"sale",l:"Sale price",u:"€",d:2000000},{k:"sellPct",l:"Agent and sale fees",s:"Agent 5% + 21% VAT is 6.05%; with lawyer and certificates about 6.5%",u:"%",d:6.5}]},
+   {t:"What it cost you",c:"#EFEAE2",f:[{k:"buy",l:"Original purchase price",u:"€",d:1200000},{k:"buyCosts",l:"Buying costs paid",s:"Transfer tax 7%, lawyer, notary, registry (about 8.5% of the price)",u:"€",d:102000},{k:"works",l:"Renovation and improvements",s:"Invoiced works add to your cost",u:"€",d:350000}]},
    {t:"Taxes and debt",c:"#3E6B86",f:[{k:"plusvalia",l:"Plusvalía municipal",s:"Town hall tax on land value, ask the ayuntamiento",u:"€",d:8000},{k:"taxPct",l:"Tax on the gain",s:"Company 25%. Residents 19–28%. Non-residents 19%.",u:"%",d:25},{k:"mortgage",l:"Mortgage left to repay",u:"€",d:0}]}
   ],
   calc:function(v){
@@ -109,7 +109,7 @@ var CALC={
  rent:{
   intro:"See what a property earns as a rental. Use a lower occupancy for holiday lets.",
   groups:[
-   {t:"Buying",c:"#EFEAE2",f:[{k:"price",l:"Purchase price",u:"€",d:900000},{k:"itpPct",l:"Transfer tax (ITP)",s:"Andalucía general rate 7%",u:"%",d:7},{k:"costPct",l:"Notary, lawyer, registry and fees",s:"% of the price",u:"%",d:2.5},{k:"works",l:"Renovation and furnishing",u:"€",d:60000}]},
+   {t:"Buying",c:"#EFEAE2",f:[{k:"price",l:"Purchase price",u:"€",d:900000},{k:"itpPct",l:"Transfer tax (ITP)",s:"Andalucía general rate 7%",u:"%",d:7},{k:"costPct",l:"Lawyer, notary, registry and survey",s:"About 1.7% of the price, VAT included",u:"%",d:1.7},{k:"works",l:"Renovation and furnishing",u:"€",d:60000}]},
    {t:"Rental income",c:"#E8CF9C",f:[{k:"rent",l:"Rent per month",s:"Average across the year",u:"€",d:6500},{k:"occ",l:"Occupancy",s:"Long let about 95%, holiday let 55–70%",u:"%",d:90}]},
    {t:"Running costs per year",c:"#3E6B86",f:[{k:"community",l:"Community fees",u:"€",d:3600},{k:"ibi",l:"IBI and rubbish tax",u:"€",d:2500},{k:"insurance",l:"Insurance",u:"€",d:1200},{k:"mgmtPct",l:"Management",s:"% of rent collected, holiday lets 15–25%",u:"%",d:10},{k:"maintPct",l:"Maintenance and repairs",s:"% of rent collected",u:"%",d:5},{k:"taxPct",l:"Tax on rental profit",s:"Optional. Non-residents in the EU 19%.",u:"%",d:0}]},
    {t:"Mortgage (optional)",c:"#5D6E7E",f:[{k:"ltv",l:"Loan",s:"% of the purchase price",u:"%",d:0},{k:"rate",l:"Interest rate",u:"%",d:3.5},{k:"years",l:"Term",u:"yr",d:25}]}
@@ -132,24 +132,25 @@ var CALC={
  offer:{
   intro:"Start from what the villa will sell for and the return you want. This gives the highest price you can pay.",
   groups:[
-   {t:"After renovation",c:"#E8CF9C",f:[{k:"sale",l:"Expected sale price",u:"€",d:2200000},{k:"sellPct",l:"Selling costs",s:"Agent and sale fees, % of price",u:"%",d:5},{k:"works",l:"Renovation works",u:"€",d:350000}]},
-   {t:"Your target",c:"#C6A26B",f:[{k:"roi",l:"Target ROI before tax",s:"Profit ÷ total invested",u:"%",d:25}]},
-   {t:"Buying and holding costs",c:"#3E6B86",f:[{k:"itpPct",l:"Transfer tax (ITP)",u:"%",d:7},{k:"buyPct",l:"Notary, lawyer, agent and fees",s:"% of the price",u:"%",d:6.5},{k:"holdPct",l:"Holding costs",s:"% of the price over the project",u:"%",d:2},{k:"profPct",l:"Architect, permits and works taxes",s:"% of renovation works",u:"%",d:8}]}
+   {t:"After renovation",c:"#E8CF9C",f:[{k:"sale",l:"Expected sale price",u:"€",d:2200000},{k:"sellPct",l:"Selling costs",s:"Agent 5% + VAT, lawyer, plusvalía: about 6.5%",u:"%",d:6.5},{k:"works",l:"Renovation works",s:"Builder's price incl. VAT",u:"€",d:450000}]},
+   {t:"Your target",c:"#C6A26B",f:[{k:"roi",l:"Target ROI before tax",s:"Profit ÷ total invested",u:"%",d:25},{k:"months",l:"Project length",s:"Purchase to completed sale",u:"mo",d:18}]},
+   {t:"Buying and holding costs",c:"#3E6B86",f:[{k:"itpPct",l:"Transfer tax (ITP)",s:"Andalucía 7%",u:"%",d:7},{k:"buyPct",l:"Lawyer, notary, registry, survey",s:"About 1.7% of the price, VAT included. Add a buying agent here if you use one",u:"%",d:1.7},{k:"holdPct",l:"Holding costs per year",s:"IBI, insurance, utilities, upkeep: about 0.8% of the price",u:"%",d:0.8},{k:"profPct",l:"Architect, licence and ICIO",s:"About 12.4% of the builder's price",u:"%",d:12.4}]}
   ],
   calc:function(v){
-   function maxFor(roi){var net=v.sale*(1-v.sellPct/100),inv=net/(1+roi/100),ren=v.works*(1+v.profPct/100);return Math.max(0,(inv-ren)/(1+(v.itpPct+v.buyPct+v.holdPct)/100))}
-   var price=maxFor(v.roi), invest=price*(1+(v.itpPct+v.buyPct+v.holdPct)/100)+v.works*(1+v.profPct/100);
+   var hold=v.holdPct*(v.months>0?v.months:12)/12, onPrice=(v.itpPct+v.buyPct+hold)/100;
+   function maxFor(roi){var net=v.sale*(1-v.sellPct/100),inv=net/(1+roi/100),ren=v.works*(1+v.profPct/100);return Math.max(0,(inv-ren)/(1+onPrice))}
+   var price=maxFor(v.roi), invest=price*(1+onPrice)+v.works*(1+v.profPct/100);
    var net=v.sale*(1-v.sellPct/100), profit=net-invest;
    var bands=[v.roi-10,v.roi-5,v.roi,v.roi+5,v.roi+10].filter(function(x){return x>=0});
    return {hero:{l:"Maximum purchase price",v:price,sub:[["Total invested",money(invest)],["Profit at that price",money(profit)]]},
      bands:bands.map(function(b){return [b,maxFor(b)]}),cur:v.roi,
-     lines:[["Expected sale price",money(v.sale)],["Selling costs",money(-v.sale*v.sellPct/100),"m"],["Renovation incl. architect and permits",money(-v.works*(1+v.profPct/100)),"m"],["Taxes, fees and holding on the purchase",money(-price*(v.itpPct+v.buyPct+v.holdPct)/100),"m"],["Maximum purchase price",money(price),"t"]],
-     action:price>0?{l:"Start a project at this price",vals:{purchasePrice:Math.round(price/1000)*1000,salePrice:v.sale,sellPct:v.sellPct,itpPct:v.itpPct,renovation:v.works,name:"New deal",manual:{renovation:true}}}:null,
-     note:"Offer bands show the price for a lower or higher target return. Uses the same cost assumptions as the deal sheet, so a project started from here matches."};
+     lines:[["Expected sale price",money(v.sale)],["Selling costs",money(-v.sale*v.sellPct/100),"m"],["Renovation incl. architect and permits",money(-v.works*(1+v.profPct/100)),"m"],["Transfer tax, lawyer, notary and registry",money(-price*(v.itpPct+v.buyPct)/100),"m"],["Holding costs over "+(v.months>0?v.months:12)+" months",money(-price*hold/100),"m"],["Maximum purchase price",money(price),"t"]],
+     action:price>0?{l:"Start a project at this price",vals:{purchasePrice:Math.round(price/1000)*1000,salePrice:v.sale,sellPct:v.sellPct,itpPct:v.itpPct,renovation:v.works,months:v.months||null,name:"New deal",manual:{renovation:true}}}:null,
+     note:"Offer bands show the price for a lower or higher target return. Uses the same Marbella cost norms as the deal sheet: lawyer 1% + VAT, notary and registry by the official scale, architects 11% + VAT, ICIO 4% and licence 0.5% of the builder's base cost. A project started from here matches within a few hundred euros."};
   }}
 };
 var vals={}, qObs=null;
-function load(id){var d={};CALC[id].groups.forEach(function(g){g.f.forEach(function(f){d[f.k]=f.d})});try{var s=JSON.parse(lsGet("sl.tool."+id)||"null");if(s)Object.keys(s).forEach(function(k){if(k in d&&isFinite(s[k]))d[k]=s[k]})}catch(_){}return d}
+function load(id){var d={};CALC[id].groups.forEach(function(g){g.f.forEach(function(f){d[f.k]=f.d})});try{var s=JSON.parse(lsGet("sl.tool2."+id)||"null");if(s)Object.keys(s).forEach(function(k){if(k in d&&isFinite(s[k]))d[k]=s[k]})}catch(_){}return d}
 function fmt(v,u){if(!isFinite(v))return "";return u==="€"?Math.round(v).toLocaleString("en-GB"):String(v)}
 function ringSvg(id){return '<div class="gwrap"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="50"/><circle class="arc" id="'+id+'" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div class="ctr"><div class="rv" id="'+id+'v"></div></div></div>'}
 function renderTool(id){
@@ -175,11 +176,11 @@ function renderTool(id){
   });
   $("qBarGo").onclick=function(){var r=$("qRes");if(r)r.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})};
   if(window.IntersectionObserver){if(qObs)qObs.disconnect();qObs=new IntersectionObserver(function(es){es.forEach(function(e){var b=$("qBar");if(b)b.classList.toggle("off",e.isIntersecting)})},{threshold:.15});setTimeout(function(){var r=$("qRes");if(r)qObs.observe(r)},0)}
-  $("qReset").onclick=function(){try{localStorage.removeItem("sl.tool."+id)}catch(_){}renderTool(id)};
+  $("qReset").onclick=function(){try{localStorage.removeItem("sl.tool2."+id)}catch(_){}renderTool(id)};
   renderRes(id,true);
 }
 function live(el){var t=el.value;if(/[km]\s*$/i.test(t))return;var raw=t.replace(/[^0-9.]/g,"");if(!raw)return;var p=raw.split(".");var out=Number(p[0]||0).toLocaleString("en-GB")+(p.length>1?"."+p[1].slice(0,2):"");if(out!==t){el.value=out;try{el.setSelectionRange(out.length,out.length)}catch(_){}}}
-var saveT={};function save(id){clearTimeout(saveT[id]);saveT[id]=setTimeout(function(){lsSet("sl.tool."+id,JSON.stringify(vals[id]))},300)}
+var saveT={};function save(id){clearTimeout(saveT[id]);saveT[id]=setTimeout(function(){lsSet("sl.tool2."+id,JSON.stringify(vals[id]))},300)}
 function renderRes(id,first){
   var r=CALC[id].calc(vals[id]),box=$("qRes");if(!box)return;
   var h='<div class="big"><span class="lbl" style="color:var(--mist)">'+esc(r.hero.l)+'</span><div class="val'+(r.hero.v<0?' neg':'')+'">'+esc(money(r.hero.v))+'</div>'+

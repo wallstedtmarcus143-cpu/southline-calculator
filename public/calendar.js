@@ -22,7 +22,12 @@ function pad(n){return (n<10?"0":"")+n}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function parseDay(s){var m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null}
 function todayStr(){return ymd(new Date())}
-function startOf(e){var d=parseDay(e.date);if(!d)return null;if(!e.allDay&&/^\d{2}:\d{2}$/.test(e.start||"")){var t=e.start.split(":");d.setHours(+t[0],+t[1])}else d.setHours(9,0);return d}
+/* event times are Marbella (Europe/Madrid) times, wherever the phone happens to be */
+var MAD=null;try{MAD=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Madrid",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"})}catch(_){}
+function madrid(y,mo,d,h,mi){var g=Date.UTC(y,mo,d,h,mi);if(!MAD)return new Date(y,mo,d,h,mi);
+  var off=function(t){var o={};MAD.formatToParts(new Date(t)).forEach(function(x){o[x.type]=+x.value});return Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute)-t};
+  var t=g-off(g);return new Date(g-off(t))}
+function startOf(e){var d=parseDay(e.date);if(!d)return null;var h=9,mi=0;if(!e.allDay&&/^\d{2}:\d{2}$/.test(e.start||"")){var t=e.start.split(":");h=+t[0];mi=+t[1]}return madrid(d.getFullYear(),d.getMonth(),d.getDate(),h,mi)}
 function sortEv(a,b){return (a.date+(a.allDay?"00:00":a.start||"99:99")).localeCompare(b.date+(b.allDay?"00:00":b.start||"99:99"))}
 function list(){return Object.keys(events).map(function(id){return Object.assign({id:id},events[id])}).filter(function(e){return who==="all"||(e.who||[]).indexOf(who)>=0}).sort(sortEv)}
 function onDay(day){return list().filter(function(e){return e.date===day})}
@@ -57,7 +62,7 @@ function render(){
   for(var i=0;i<42;i++){
     var d=new Date(y,m,1-off+i),s=ymd(d),inM=d.getMonth()===m,ev=byDay[s]||[];
     if(i>=35&&!inM&&d.getDate()<=7&&i%7===0)break;
-    cells+='<button type="button" class="cday'+(inM?'':' out')+(s===t?' today':'')+(s===selDay?' sel':'')+'" data-day="'+s+'" aria-label="'+esc(d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))+(ev.length?', '+ev.length+' event'+(ev.length>1?'s':''):'')+'">'+
+    cells+='<button type="button" class="cday'+(inM?'':' out')+(s===t?' today':'')+(s===selDay?' sel':'')+'" data-day="'+s+'"'+(s===selDay?' aria-pressed="true"':'')+(s===t?' aria-current="date"':'')+' aria-label="'+esc(d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))+(ev.length?', '+ev.length+' event'+(ev.length>1?'s':''):'')+'">'+
       '<span class="dn">'+d.getDate()+'</span><span class="dots">'+ev.slice(0,3).map(function(e){return '<i style="background:'+tcol(e.type)+'"></i>'}).join("")+(ev.length>3?'<b>+'+(ev.length-3)+'</b>':'')+'</span></button>';
   }
   var dayEv=onDay(selDay);
@@ -84,7 +89,7 @@ function evRow(e,showDay){
   return '<button type="button" class="evrow" data-ev="'+esc(e.id)+'" style="--c:'+c+'">'+
     '<span class="evt">'+(showDay?'<b>'+esc(prettyDay(e.date))+'</b>':'')+'<span>'+esc(timeLabel(e))+'</span></span>'+
     '<span class="evm"><b>'+esc(e.title||e.type||"Event")+'</b><span>'+esc([e.type,pn,e.location].filter(Boolean).join(" · "))+'</span></span>'+
-    '<span class="evw">'+(e.who||[]).map(function(p){return '<span class="mini-av" title="'+esc(p)+'">'+esc(p[0])+'</span>'}).join("")+(e.remind>=0?'<span class="bell" title="Reminder set">'+BELL+'</span>':'')+'</span></button>';
+    '<span class="evw">'+(e.who||[]).map(function(p){return '<span class="mini-av" role="img" title="'+esc(p)+'" aria-label="'+esc(p)+'">'+esc(p[0])+'</span>'}).join("")+(e.remind>=0?'<span class="bell" role="img" title="Reminder set" aria-label="Reminder set">'+BELL+'</span>':'')+'</span></button>';
 }
 document.addEventListener("click",function(ev){
   if(document.body.getAttribute("data-view")!=="cal"&&!ev.target.closest("#evModal")&&!ev.target.closest("[data-ev-home]"))return;
@@ -103,13 +108,13 @@ function openEditor(id,day){
   var projs=A.projectList?A.projectList():[];
   var m=$("evModal");
   m.innerHTML='<form class="gcard evform" id="evForm" role="dialog" aria-modal="true" aria-labelledby="evT" novalidate>'+
-    '<div class="evhead"><h2 id="evT">'+(id?'Edit event':'New event')+'</h2><button type="button" class="mnav" data-close-ev aria-label="Close">'+CLOSE+'</button></div>'+
+    '<div class="evhead"><h2 id="evT" tabindex="-1">'+(id?'Edit event':'New event')+'</h2><button type="button" class="mnav" data-close-ev aria-label="Close">'+CLOSE+'</button></div>'+
     '<label>What<input id="evTitle" placeholder="e.g. Viewing at Villa Las Lomas" value="'+esc(e.title)+'" autocomplete="off"></label>'+
     '<div class="evtypes" role="group" aria-label="Type">'+TYPES.map(function(x){return '<button type="button" class="tchip" data-type="'+x[0]+'" aria-pressed="'+(e.type===x[0])+'" style="--c:'+x[1]+'">'+x[0]+'</button>'}).join("")+'</div>'+
     '<div class="evrow2"><label>Date<input type="date" id="evDate" value="'+esc(e.date)+'" required></label>'+
       '<label class="keep evall"><input type="checkbox" id="evAll"'+(e.allDay?' checked':'')+'><span class="sw" aria-hidden="true"></span><span>All day</span></label></div>'+
     '<div class="evrow2" id="evTimes"'+(e.allDay?' hidden':'')+'><label>Starts<input type="time" id="evStart" value="'+esc(e.start||"")+'"></label><label>Ends<input type="time" id="evEnd" value="'+esc(e.end||"")+'"></label></div>'+
-    '<div class="evfld"><span class="flbl">Who is going</span><div class="evwho">'+PEOPLE.map(function(p){return '<button type="button" class="tchip who" data-whoe="'+p+'" aria-pressed="'+((e.who||[]).indexOf(p)>=0)+'"><span class="mini-av">'+p[0]+'</span>'+p+'</button>'}).join("")+'</div></div>'+
+    '<div class="evfld"><span class="flbl">Who is going</span><div class="evwho">'+PEOPLE.map(function(p){return '<button type="button" class="tchip person" data-whoe="'+p+'" aria-pressed="'+((e.who||[]).indexOf(p)>=0)+'"><span class="mini-av" aria-hidden="true">'+p[0]+'</span>'+p+'</button>'}).join("")+'</div></div>'+
     '<label>Project<select id="evProj"><option value="">Not linked to a project</option>'+projs.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===e.projectId?' selected':'')+'>'+esc(p.name)+'</option>'}).join("")+'</select></label>'+
     '<label>Where<input id="evLoc" placeholder="Address, notary office, meeting point" value="'+esc(e.location)+'" autocomplete="off"></label>'+
     '<label>Reminder<select id="evRem">'+REMIND.map(function(r){return '<option value="'+r[0]+'"'+(+e.remind===r[0]?' selected':'')+'>'+r[1]+'</option>'}).join("")+'</select></label>'+
@@ -118,7 +123,8 @@ function openEditor(id,day){
     '<div class="evacts"><button class="btn btn-gold" type="submit">'+(id?'Save changes':'Add to calendar')+'</button>'+
       (id?'<button class="btn btn-ghost btn-sm" type="button" id="evIcs">'+DL+'Add to my phone calendar</button>'+(e.projectId&&projName(e.projectId)?'<button class="btn btn-ghost btn-sm" type="button" id="evOpenP">Open project</button>':'')+'<button class="btn btn-danger btn-sm" type="button" id="evDel">Delete</button>':'')+'</div>'+
   '</form>';
-  m.hidden=false;document.body.classList.add("modal-open");
+  opener=document.activeElement;m.hidden=false;document.body.classList.add("modal-open");setInert(true);
+  try{if(!(history.state&&history.state.modal))history.pushState(Object.assign({},history.state,{modal:1}),"")}catch(_){}
   var f=$("evForm");
   f.addEventListener("click",function(ev){
     var b=ev.target.closest("[data-type]");if(b){f.querySelectorAll("[data-type]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});e.type=b.getAttribute("data-type");return}
@@ -140,13 +146,19 @@ function openEditor(id,day){
   });
   if(id){
     $("evIcs").onclick=function(){var d=Object.assign({id:id},collect());B.downloads.save({filename:"Southline-"+(d.title||"event").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").slice(0,40)+".ics",data:new Blob([ics([d])],{type:"text/calendar"})})};
-    var op=$("evOpenP");if(op)op.onclick=function(){close();A.open(e.projectId);window.SouthlineViews.go("flip")};
+    var op=$("evOpenP");if(op)op.onclick=function(){close(true);A.open(e.projectId);window.SouthlineViews.go("flip")};
     var del=$("evDel");del.onclick=function(){if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="Tap again to delete";setTimeout(function(){if(del.isConnected){del.classList.remove("armed");del.textContent="Delete"}},4000);return}
       deleteEvent(id).then(function(){A.toast("Event deleted")}).catch(function(){});close()};
   }
-  setTimeout(function(){if(!id)$("evTitle").focus()},60);
+  setTimeout(function(){var t=id?$("evT"):$("evTitle");if(t)t.focus()},60);
 }
-function close(){var m=$("evModal");m.hidden=true;m.innerHTML="";document.body.classList.remove("modal-open")}
+var opener=null, swallow=false;
+function setInert(on){document.querySelectorAll("body > :not(#evModal):not(#toast):not(script)").forEach(function(el){if(on)el.setAttribute("inert","");else el.removeAttribute("inert")})}
+function close(fromBack){var m=$("evModal");if(m.hidden)return;m.hidden=true;m.innerHTML="";document.body.classList.remove("modal-open");setInert(false);
+  if(!fromBack&&history.state&&history.state.modal){swallow=true;try{history.back()}catch(_){swallow=false}}
+  var o=opener;opener=null;if(o&&o.isConnected&&o.focus)try{o.focus({preventScroll:true})}catch(_){}}
+/* the phone's back gesture closes the editor instead of leaving the page */
+addEventListener("popstate",function(e){if(swallow){swallow=false;e.stopImmediatePropagation();return}if(!$("evModal").hidden){e.stopImmediatePropagation();close(true)}},true);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("evModal").hidden)close()});
 $("evModal").addEventListener("click",function(e){if(e.target===$("evModal"))close()});
 
