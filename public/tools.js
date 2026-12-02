@@ -17,10 +17,11 @@ var I={
  back:'<path d="M15 5l-7 7 7 7"/>',
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
 };
-function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>'}
+function ic(n){if(n==="cal")return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="4"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg>';return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>'}
 
 var TOOLS=[
  {id:"flip",t:"Buy, renovate and sell",d:"Full deal sheet for a villa project: costs, profit, ROI, yield, photos and map. Saved and shared.",cta:"Open projects"},
+ {id:"cal",t:"Team calendar",d:"Viewings, notary dates and site visits for all three of you, with reminders on your phone.",cta:"Open calendar"},
  {id:"offer",t:"Maximum offer",d:"The most you can pay and still hit your target return, from the expected sale price.",cta:"Work out an offer"},
  {id:"sale",t:"Selling a property",d:"What you keep from a sale after agent fees, plusvalía, tax on the gain and the mortgage.",cta:"Calculate a sale"},
  {id:"rent",t:"Buy to rent",d:"Rental yield, yearly cash flow and return on your cash, with or without a mortgage.",cta:"Calculate rental"}
@@ -33,6 +34,7 @@ function setView(v,push){
   view=v;document.body.setAttribute("data-view",v);
   $("crumbT").textContent=v==="flip"?"Buy, renovate and sell":(TOOLS.filter(function(x){return x.id===v})[0]||{}).t||"";
   if(v==="home")renderHome();
+  else if(v==="cal"){if(window.SouthlineCal)window.SouthlineCal.render()}
   else if(v!=="flip")renderTool(v);
   if(push!==false){try{history.pushState({v:v},"",v==="home"?location.pathname:"#"+v)}catch(_){}}
   window.scrollTo({top:0,behavior:"auto"});
@@ -56,12 +58,13 @@ function renderHome(){
    '<section class="hhero fade"><span class="lbl" style="color:var(--gold-hi)">'+esc(date)+'</span>'+
      '<h1>'+esc(greet())+(me?', '+esc(me):'')+'.</h1><p>What are you working on today?</p></section>'+
    '<section class="tgrid" aria-label="Calculators">'+TOOLS.map(function(t,i){
-     return '<button type="button" class="tcard glass fade'+(i===0?' main':'')+'" data-go="'+t.id+'" style="animation-delay:'+(reduce?0:60+i*60)+'ms">'+
+     return '<button type="button" class="tcard glass fade'+(i<2?' main':'')+'" data-go="'+t.id+'" style="animation-delay:'+(reduce?0:60+i*60)+'ms">'+
        '<span class="ticon">'+ic(t.id)+'</span>'+
        '<span class="tbody"><b>'+esc(t.t)+'</b><span>'+esc(t.d)+'</span></span>'+
        '<span class="tcta">'+esc(t.cta)+ic("arrow")+'</span></button>';
    }).join("")+'</section>'+
    '<section class="hsplit">'+
+     comingUp()+
      '<div class="card glass snap fade"><div class="card-h"><h3>Portfolio at a glance</h3><button type="button" class="linkish" data-go="flip">All projects '+ic("arrow")+'</button></div>'+
        '<div class="snapg"><div><span class="lbl">Projects</span><b class="n">'+(st.loaded?st.count:"…")+'</b></div><div><span class="lbl">Invested</span><b class="n">'+esc(compact(st.invested))+'</b></div>'+
        '<div><span class="lbl">Profit before tax</span><b class="n gold">'+esc(compact(st.profit))+'</b></div><div><span class="lbl">Portfolio ROI</span><b class="n gold">'+esc(pct(st.roi))+'</b></div></div></div>'+
@@ -73,6 +76,14 @@ function renderHome(){
        }).join("")+'</div>':'<p class="tip">'+(st.loaded?'No projects yet. Open <b>Buy, renovate and sell</b> to add your first deal.':'Loading projects…')+'</p>')+
      '</div></section>';
 }
+function comingUp(){
+  var C=window.SouthlineCal;if(!C)return "";var up=C.upcoming(4);
+  return '<div class="card glass fade cup"><div class="card-h"><h3>Coming up</h3><button type="button" class="linkish" data-go="cal">Calendar '+ic("arrow")+'</button></div>'+
+    (up.length?'<div class="evlist">'+up.map(function(e){return '<button type="button" class="evrow" data-ev-home="'+esc(e.id)+'" style="--c:'+e.color+'"><span class="evt"><b>'+esc(e.day)+'</b><span>'+esc(e.time)+'</span></span><span class="evm"><b>'+esc(e.title)+'</b><span>'+esc([e.type,e.project].filter(Boolean).join(" · "))+'</span></span><span class="evw">'+e.who.map(function(p){return '<span class="mini-av" title="'+esc(p)+'">'+esc(p[0])+'</span>'}).join("")+'</span></button>'}).join("")+'</div>'
+      :'<p class="tip">'+(C.loaded()?'Nothing planned yet. Add viewings, notary dates and site visits in the <b>Team calendar</b>.':'Loading the calendar…')+'</p>')+'</div>';
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-ev-home]");if(!b)return;setView("cal");window.SouthlineCal.open(b.getAttribute("data-ev-home"))});
+window.SouthlineViews={go:function(v){setView(v)}};
 var homeT=null;
 addEventListener("southline:data",function(){if(view!=="home")return;clearTimeout(homeT);homeT=setTimeout(renderHome,120)});
 
@@ -188,7 +199,7 @@ function renderRes(id,first){
 
 /* start on the home page; a #tool link opens that tool directly */
 var start=(location.hash||"").slice(1);
-if(!(start in CALC)&&start!=="flip")start="home";
+if(!(start in CALC)&&start!=="flip"&&start!=="cal")start="home";
 if(!/access_token|type=|error|code=/.test(location.hash+location.search)){try{history.replaceState({v:"home"},"",location.pathname)}catch(_){}}else{try{history.replaceState({v:"home"},"")}catch(_){}}
 setView("home",false);
 if(start!=="home")setView(start);

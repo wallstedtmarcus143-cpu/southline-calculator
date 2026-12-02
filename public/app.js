@@ -642,6 +642,8 @@ window.SouthlineApp={
   open:function(id){if(projects[id]){if(curPort!=="all"&&projects[id].portfolioId!==curPort){curPort="all";lsSet("sl.port","all")}if(ownerF!=="all"){ownerF="all";$("ownerF").value="all"}select(id)}},
   createFrom:function(vals){createProject();var p=projects[sel];if(!p)return;Object.keys(vals).forEach(function(k){if(k!=="manual")p[k]=vals[k]});p.manual=Object.assign({},p.manual,vals.manual||{});applyAuto(p);renderList();renderSheet();queueSave(sel,true)},
   taxPct:function(){return taxPct},
+  projectList:function(){return order.map(function(id){return {id:id,name:projects[id].name||"Untitled"}}).sort(function(a,b){return a.name.localeCompare(b.name)})},
+  toast:function(m){toast(m)},
   money:money,compact:compact,pct:pct,num:num,esc:esc,
   offerTap:function(title,label,fn){
   var bar=$("tapbar");bar.innerHTML='<span>'+esc(title)+'</span><button type="button" class="btn btn-gold btn-sm">'+esc(label)+'</button>';bar.classList.add("on");
@@ -687,6 +689,7 @@ $("gForm").addEventListener("submit",function(ev){
 var booted=false;
 function boot(){
   if(booted)return;booted=true;signedIn=true;
+  setTimeout(function(){try{dispatchEvent(new Event("southline:signedin"))}catch(_){}},0);
   me=B.name();if(PEOPLE.indexOf(me)<0)me=null;
   db=B.db;assets=B.assets;downloads=B.downloads;
   renderWho();renderSheet();

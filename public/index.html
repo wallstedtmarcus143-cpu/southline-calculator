@@ -50,6 +50,7 @@
 
 <main class="wrap homev" id="home" aria-label="Start"></main>
 <main class="wrap toolv" id="tool"></main>
+<main class="wrap calv" id="cal" aria-label="Team calendar"></main>
 <div class="wrap flipv">
   <div class="app">
     <aside class="rail" aria-label="Projects">
@@ -87,6 +88,7 @@
   </div>
 </div>
 
+<div class="modal evm-wrap" id="evModal" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="tapbar" id="tapbar" role="status"></div>
 
@@ -94,6 +96,7 @@
 <script src="/vendor/supabase.js"></script>
 <script src="/backend.js"></script>
 <script src="/app.js"></script>
+<script src="/calendar.js"></script>
 <script src="/tools.js"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>
 </body>
