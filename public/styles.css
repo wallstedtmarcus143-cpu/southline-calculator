@@ -507,3 +507,22 @@ body{min-height:100dvh}
 .subc .tip.warn{color:var(--gold-hi);background:rgba(198,162,107,.1);border:1px solid rgba(198,162,107,.35);border-radius:var(--r-md);padding:.6rem .8rem;margin:0 0 .9rem}
 .okdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:.5rem;box-shadow:0 0 0 4px rgba(127,209,168,.15);vertical-align:middle}
 .subc .btn svg{width:15px;height:15px}
+
+/* ---------- portfolio picker on a project ---------- */
+.pwrap{position:relative;display:inline-flex;max-width:100%}
+.pbtn{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;max-width:100%}
+.pbtn svg{width:15px;height:15px;flex:none;color:var(--gold-hi)}
+.pbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmenu{position:fixed;z-index:90;overflow:auto;overscroll-behavior:contain;padding:.6rem;border-radius:var(--r-lg);background:linear-gradient(160deg,var(--navy-700),var(--navy-900));border:1px solid var(--stroke-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.pm-h{font-size:.78rem;color:var(--fg-3);margin:.2rem .5rem .4rem;letter-spacing:.04em;text-transform:uppercase}
+.pm-row{display:flex;align-items:center;gap:.4rem}
+.pm-tog{flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;text-align:left;border:0;background:none;color:var(--fg);font:500 .92rem var(--f-body);padding:.65rem .5rem;border-radius:var(--r-md);min-height:44px}
+.pm-tog:hover{background:var(--glass-2)}
+.pm-box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--stroke-2);flex:none;display:grid;place-items:center}
+.pm-tog[aria-checked="true"] .pm-box{background:var(--gold);border-color:var(--gold)}
+.pm-tog[aria-checked="true"] .pm-box::after{content:"";width:9px;height:5px;border-left:2px solid var(--navy-900);border-bottom:2px solid var(--navy-900);transform:rotate(-45deg) translate(1px,-1px)}
+.pm-move{border:1px solid var(--stroke);background:var(--glass);color:var(--gold-hi);font:600 .76rem var(--f-body);border-radius:999px;padding:.4rem .7rem;white-space:nowrap;min-height:34px}
+.pm-new{display:flex;gap:.4rem;margin:.5rem .3rem .2rem}
+.pm-new input{flex:1;min-width:0;font:500 1rem var(--f-body);border:1px solid var(--stroke-2);border-radius:999px;background:rgba(1,12,24,.45);color:var(--fg);padding:.5rem .9rem}
+.pm-add{border:0;border-radius:999px;background:var(--gold);color:var(--navy-900);font:600 .85rem var(--f-body);padding:.5rem 1rem}
+.pm-empty,.pm-f{font-size:.8rem;color:var(--fg-3);margin:.4rem .5rem}
