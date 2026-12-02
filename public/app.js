@@ -655,6 +655,7 @@ function gate(mode,msg){
   $("gTitle").textContent=mode==="recover"?(inviting?"Welcome to Southline":"Choose a new password"):mode==="forgot"?"Reset your password":"Sign in";
   $("gSub").textContent=mode==="recover"?(inviting?"Choose a password. You'll use it with your email to sign in on every device.":"Pick a password you'll remember. You'll use it on every device."):mode==="forgot"?"Enter your email and we'll send you a link to set a new password.":"For Marcus, Emma and Yannick only.";
   $("gEmailRow").hidden=mode==="recover";$("gPwRow").hidden=mode==="forgot";
+  $("gKeepRow").hidden=mode!=="login";
   $("gPw").setAttribute("autocomplete",mode==="recover"?"new-password":"current-password");
   $("gGo").textContent=mode==="recover"?(inviting?"Save password and open the app":"Save password"):mode==="forgot"?"Send reset link":"Sign in";
   $("gAlt").textContent=mode==="forgot"?"Back to sign in":"Forgot password?";$("gAlt").hidden=mode==="recover";
@@ -672,7 +673,7 @@ $("gForm").addEventListener("submit",function(ev){
   if(mode==="forgot"){B.resetPassword(em).then(function(){done();gate("login","Check your email for the reset link. Open it, set a new password, then sign in here.")}).catch(function(e){done();gate("forgot",friendly(e))});return}
   if(mode==="recover"){if(pw.length<8){done();gate("recover","The password needs at least 8 characters.");return}
     B.newPassword(pw).then(function(){done();recovering=false;inviting=false;history.replaceState(null,"",location.pathname);$("gate").hidden=true;boot()}).catch(function(e){done();gate("recover",friendly(e))});return}
-  B.signIn(em,pw).then(function(){done();$("gPw").value="";$("gate").hidden=true;boot()}).catch(function(e){done();gate("login",friendly(e))});
+  B.signIn(em,pw,$("gKeep").checked).then(function(){done();$("gPw").value="";$("gate").hidden=true;boot()}).catch(function(e){done();gate("login",friendly(e))});
 });
 
 var booted=false;
@@ -706,6 +707,7 @@ function boot(){
 renderWho();renderList();renderSheet();showInstall();
 if(!B||!B.configured){offline();return}
 B.onRecovery(function(){recovering=true;gate("recover")});
+try{$("gKeep").checked=B.keep();var se=B.savedEmail();if(se)$("gEmail").value=se}catch(_){}
 B.session().then(function(u){
   if(recovering){gate("recover");return}
   if(u)boot();else gate("login");

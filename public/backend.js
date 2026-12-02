@@ -7,7 +7,18 @@ var CFG=window.SOUTHLINE_CONFIG||{};
 /* read the link type before Supabase tidies the address bar: invite and recovery links lead to "choose a password" */
 var linkType=(String(location.hash+location.search).match(/[#&?]type=(invite|recovery|signup|magiclink)/)||[])[1]||"";
 var configured=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&!/YOUR_/.test(CFG.supabaseUrl+CFG.supabaseAnonKey));
-var sb=configured?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"southline.auth"}}):null;
+/* "Keep me logged in": on (default) keeps the sign-in on this device until you sign out;
+   off keeps it only until the app or browser is closed. */
+function ls(){try{return window.localStorage}catch(_){return null}}
+function ss(){try{return window.sessionStorage}catch(_){return null}}
+function keep(){var l=ls();try{return !l||l.getItem("southline.keep")!=="0"}catch(_){return true}}
+var mem={};
+var authStore={
+  getItem:function(k){try{var a=ls()&&ls().getItem(k);if(a!=null)return a;var b=ss()&&ss().getItem(k);return b!=null?b:(k in mem?mem[k]:null)}catch(_){return k in mem?mem[k]:null}},
+  setItem:function(k,v){mem[k]=v;try{if(keep()){ls().setItem(k,v);if(ss())ss().removeItem(k)}else{ss().setItem(k,v);if(ls())ls().removeItem(k)}}catch(_){}},
+  removeItem:function(k){delete mem[k];try{if(ls())ls().removeItem(k)}catch(_){}try{if(ss())ss().removeItem(k)}catch(_){}}
+};
+var sb=configured?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"southline.auth",storage:authStore}}):null;
 var BUCKET="photos";
 
 /* ---------- photo URLs (private bucket, signed links cached in memory) ---------- */
@@ -136,7 +147,17 @@ window.SouthlineBackend={
   user:function(){return currentUser},
   name:function(){return displayName(currentUser)},
   setName:function(n){return sb.auth.updateUser({data:{name:n}}).then(function(r){if(r.error)throw r.error;currentUser=r.data.user;return n})},
-  signIn:function(email,pw){return sb.auth.signInWithPassword({email:email,password:pw}).then(function(r){if(r.error)throw r.error;currentUser=r.data.user;return currentUser})},
+  keep:keep,
+  signIn:function(email,pw,keepIn){
+    try{ls().setItem("southline.keep",keepIn===false?"0":"1");if(keepIn!==false)ls().setItem("southline.email",email);else ls().removeItem("southline.email")}catch(_){}
+    return sb.auth.signInWithPassword({email:email,password:pw}).then(function(r){
+      if(r.error)throw r.error;currentUser=r.data.user;
+      if(keepIn!==false){
+        try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
+        try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:email,password:pw})).catch(function(){})}catch(_){}
+      }
+      return currentUser})},
+  savedEmail:function(){try{return ls().getItem("southline.email")||""}catch(_){return ""}},
   signOut:function(){return sb.auth.signOut().then(function(){location.reload()})},
   resetPassword:function(email){return sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/"}).then(function(r){if(r.error)throw r.error})},
   newPassword:function(pw){return sb.auth.updateUser({password:pw}).then(function(r){if(r.error)throw r.error;currentUser=r.data.user})},

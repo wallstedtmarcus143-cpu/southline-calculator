@@ -308,3 +308,11 @@ button,.btn,.ptab,.av,.pcard{-webkit-user-select:none;user-select:none;touch-act
 .steps svg{width:18px;height:18px;vertical-align:-3px;color:var(--gold-hi)}
 .tapbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:1rem;background:var(--navy-700);border:1px solid rgba(198,162,107,.4);border-radius:999px;padding:.45rem .5rem .45rem 1.2rem;z-index:85;transition:all .35s var(--ease);box-shadow:0 20px 40px -10px rgba(0,0,0,.7);max-width:calc(100% - 32px)}
 .tapbar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.gcard label.keep{display:flex;align-items:center;gap:.8rem;cursor:pointer;color:var(--fg);font-size:.92rem}
+.gcard label.keep small{display:block;color:var(--fg-3);font-size:.78rem}
+.keep input{position:absolute;opacity:0;width:1px;height:1px}
+.keep .sw{flex:none;width:46px;height:28px;border-radius:999px;background:rgba(241,238,232,.12);border:1px solid var(--stroke-2);position:relative;transition:background .25s}
+.keep .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--fg);transition:transform .3s var(--ease)}
+.keep input:checked+.sw{background:linear-gradient(135deg,#E3C690,var(--gold-deep));border-color:transparent}
+.keep input:checked+.sw::after{transform:translateX(18px);background:var(--navy-900)}
+.keep input:focus-visible+.sw{outline:2px solid var(--gold-hi);outline-offset:3px}
