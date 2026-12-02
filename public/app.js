@@ -9,27 +9,54 @@ var GROUPS=[
 ];
 var FIELDS=[
  {g:"acq",k:"purchasePrice",l:"Purchase price",u:"€"},
- {g:"acq",k:"itpPct",l:"Transfer tax (ITP)",s:"Andalucía general rate 7%",u:"%"},
- {g:"acq",k:"legalFees",l:"Notary, lawyer and registry",u:"€"},
- {g:"acq",k:"buyFees",l:"Buying agent and other fees",u:"€"},
- {g:"ren",k:"renovation",l:"Renovation works",u:"€"},
- {g:"ren",k:"professional",l:"Architect, permits and works taxes",u:"€"},
- {g:"ren",k:"holding",l:"Holding costs",s:"Interest, IBI, insurance, utilities",u:"€"},
+ {g:"acq",k:"itpPct",l:"Transfer tax (ITP)",s:"Andalucía 7%. Registered property dealers: 2% on homes up to €500k resold within 2 years",u:"%"},
+ {g:"acq",k:"legalFees",l:"Lawyer, notary and registry",u:"€"},
+ {g:"acq",k:"buyFees",l:"Survey and other buying costs",u:"€"},
+ {g:"ren",k:"sizeM2",l:"Built area",s:"Optional. Fill in to estimate the works by m²",u:"m²"},
+ {g:"ren",k:"worksM2",l:"Works cost per m²",s:"Incl. VAT. Refresh 800–1,100, full reform 1,300–1,800, luxury 2,000+",u:"€/m²"},
+ {g:"ren",k:"renovation",l:"Renovation works",s:"Builder's price incl. 21% VAT",u:"€"},
+ {g:"ren",k:"professional",l:"Architect, licence and ICIO",u:"€"},
+ {g:"ren",k:"holding",l:"Holding costs",u:"€"},
  {g:"sale",k:"salePrice",l:"Expected sale price",u:"€"},
- {g:"sale",k:"sellPct",l:"Selling costs",s:"Agent and sale fees, % of price",u:"%"},
+ {g:"sale",k:"sellPct",l:"Selling costs",s:"Agent 5% + VAT, lawyer, certificates, plusvalía: about 6.5%",u:"%"},
  {g:"sale",k:"months",l:"Project length",s:"Purchase to completed sale",u:"mo"}
 ];
-var DEFAULTS={name:"New project",location:"",status:"Evaluating",portfolioId:"",mapLink:"",geo:null,createdBy:"",updatedBy:"",purchasePrice:0,itpPct:7,legalFees:0,buyFees:0,renovation:0,professional:0,holding:0,salePrice:null,sellPct:null,months:null,notes:"",photos:[],manual:{}};
+var DEFAULTS={name:"New project",location:"",status:"Evaluating",portfolioId:"",mapLink:"",geo:null,createdBy:"",updatedBy:"",purchasePrice:0,itpPct:7,legalFees:0,buyFees:0,sizeM2:null,worksM2:1500,renovation:0,professional:0,holding:0,salePrice:null,sellPct:null,months:null,notes:"",photos:[],manual:{}};
 /* Estimates filled from the purchase price until someone types their own figure. */
+/* Marbella / Andalucía cost norms (checked December 2026). Every figure stays editable in the sheet.
+   Lawyer: usually 1% of the price + 21% VAT. Notary and registry follow official scales that grow
+   slowly with the price (about 0.1–0.2% each at villa prices). Works: architect project and site
+   direction 6–10% and technical architect (aparejador) 3–5% of the builder's base cost (PEM), both
+   + VAT; ICIO building tax up to 4% of PEM; licence fee about 0.5%. PEM is the builder's price
+   without 21% VAT and the usual 19% overheads and margin. */
+var COSTS={vat:21,lawyerPct:1,lawyerMin:1500,notaryBase:600,notaryPct:.05,registryBase:400,registryPct:.05,admin:400,survey:1500,
+  archPct:8,techPct:3,icioPct:4,licencePct:.5,pemFactor:1.21*1.19,holdPctYear:.8,sellPct:6.5,worksM2:1500,renPctOfPrice:35};
+function r100(n){return Math.round(n/100)*100}
+function legalParts(price){
+  var v=1+COSTS.vat/100;if(!(price>0))return {lawyer:0,notary:0,registry:0,admin:0,total:0};
+  var o={lawyer:Math.max(COSTS.lawyerMin,price*COSTS.lawyerPct/100)*v,notary:(COSTS.notaryBase+price*COSTS.notaryPct/100)*v,registry:(COSTS.registryBase+price*COSTS.registryPct/100)*v,admin:COSTS.admin};
+  o.total=o.lawyer+o.notary+o.registry+o.admin;return o;
+}
+function profRate(){return ((COSTS.archPct+COSTS.techPct)*(1+COSTS.vat/100)+COSTS.icioPct+COSTS.licencePct)/100/COSTS.pemFactor}
+function profParts(works){var pem=works/COSTS.pemFactor;return {pem:pem,arch:pem*(COSTS.archPct+COSTS.techPct)/100*(1+COSTS.vat/100),icio:pem*COSTS.icioPct/100,licence:pem*COSTS.licencePct/100}}
+function k0(n){return "€"+(n>=1e4?Math.round(n/1e3)+"k":Math.round(n).toLocaleString("en-GB"))}
+/* Estimates filled in until someone types their own figure. */
 var AUTO={
- legalFees:{pct:1.5,of:"price",note:"1.5% of price: notary, registry, lawyer"},
- buyFees:{pct:5,of:"price",note:"5% of price"},
- renovation:{pct:35,of:"price",note:"35% of price, full villa refurbishment"},
- professional:{pct:8,of:"renovation",note:"8% of renovation works"},
- holding:{pct:2,of:"price",note:"2% of price over the project"}
+ legalFees:{val:function(p){return r100(legalParts(num(p.purchasePrice)).total)},short:"lawyer 1% + VAT, notary, registry",
+   hint:function(p){var l=legalParts(num(p.purchasePrice));return l.total?"Lawyer "+k0(l.lawyer)+" · notary "+k0(l.notary)+" · registry "+k0(l.registry)+" · admin "+k0(l.admin)+", VAT incl.":"Lawyer 1% + VAT, notary, registry and admin"}},
+ buyFees:{val:function(p){return num(p.purchasePrice)>0?COSTS.survey:0},short:"survey and valuation",
+   hint:function(){return "Survey, valuation, bank costs. Sellers pay the agent in Spain; add a buying agent (2–3% + VAT) if you use one"}},
+ renovation:{val:function(p){var a=num(p.sizeM2);return a>0?r100(a*(num(p.worksM2)||COSTS.worksM2)):r100(num(p.purchasePrice)*COSTS.renPctOfPrice/100)},
+   short:function(p){return num(p.sizeM2)>0?"area × cost per m²":"35% of price until you add the area"}},
+ professional:{val:function(p){return r100(num(p.renovation)*profRate())},short:"architects, ICIO 4%, licence",
+   hint:function(p){var w=num(p.renovation),x=profParts(w);return w?"Architect and aparejador "+k0(x.arch)+" (11% + VAT) · ICIO "+k0(x.icio)+" · licence "+k0(x.licence)+", on a builder's base cost of "+k0(x.pem):"Architect and aparejador 11% + VAT, ICIO 4% and licence 0.5% of the builder's base cost"}},
+ holding:{val:function(p){var m=num(p.months)||12;return r100(num(p.purchasePrice)*COSTS.holdPctYear/100*m/12)},short:"0.8% of price a year",
+   hint:function(p){return "IBI, rubbish tax, insurance, utilities, pool and garden over "+(num(p.months)||12)+" months. Add loan interest if you borrow"}}
 };
-var BLANKABLE={salePrice:1,sellPct:1,months:1};
-var EXAMPLE={name:"Villa in Nueva Andalucía",location:"Marbella",status:"Evaluating",example:true,purchasePrice:1000000,itpPct:7,legalFees:14000,buyFees:0,renovation:350000,professional:28000,holding:18000,salePrice:1950000,sellPct:3,months:18,notes:"Example project with illustrative numbers. Edit it or delete it.",photos:[],manual:{legalFees:true,buyFees:true,renovation:true,professional:true,holding:true}};
+var AUTO_DEPS=["purchasePrice","renovation","months","sizeM2","worksM2"];
+var BLANKABLE={salePrice:1,sellPct:1,months:1,sizeM2:1,worksM2:1};
+var NEED={salePrice:1,sellPct:1,months:1};
+var EXAMPLE={name:"Villa in Nueva Andalucía",location:"Marbella",status:"Evaluating",example:true,purchasePrice:1000000,itpPct:7,legalFees:0,buyFees:0,sizeM2:300,worksM2:1500,renovation:0,professional:0,holding:0,salePrice:2100000,sellPct:6.5,months:18,notes:"Example project with illustrative numbers. Edit it or delete it.",photos:[],manual:{}};
 
 var db=null, assets=null, downloads=null, projects={}, order=[], sel=null, taxPct=25, loaded=false;
 var PEOPLE=["Marcus","Emma","Yannick"], portfolios={}, portOrder=[];
@@ -112,6 +139,7 @@ function renderList(){
   var proi=invS>0?pr/invS:NaN;
   tween($("sRoi"),"sRoi",proi,function(v){return pct(v)});
   $("sRoiBar").style.width=(isFinite(proi)?Math.min(100,Math.max(0,proi)/.5*100):0)+"%";
+  try{dispatchEvent(new Event("southline:data"))}catch(_){}
 }
 $("list").addEventListener("click",function(e){
   var b=e.target.closest(".pcard"); if(!b)return;
@@ -121,31 +149,35 @@ $("list").addEventListener("click",function(e){
 
 /* ---------- auto estimates ---------- */
 function isManual(p,k){return !!(p.manual&&p.manual[k])}
-function autoVal(p,k){var a=AUTO[k];var base=a.of==="price"?num(p.purchasePrice):num(p.renovation);return Math.round(base*a.pct/100/100)*100}
+function autoVal(p,k){return AUTO[k].val(p)}
 function applyAuto(p){var ch=[];["legalFees","buyFees","renovation","professional","holding"].forEach(function(k){if(!isManual(p,k)){var v=autoVal(p,k);if(v!==p[k]){p[k]=v;ch.push(k)}}});return ch}
 function legacyManual(p){if(p.manual)return;p.manual={};Object.keys(AUTO).forEach(function(k){if(p.example||num(p[k])!==0)p.manual[k]=true})}
 
 /* ---------- sheet ---------- */
 function select(id){if(id!==sel){Object.keys(last).forEach(function(k){if(k.indexOf("r:")===0)delete last[k]})}sel=id;renderList();renderSheet()}
-function fmtIn(v,u){if(isBlank(v))return "";var n=num(v);if(u==="€"&&n===0)return "";return u==="€"?n.toLocaleString("en-GB"):String(n)}
+function fmtIn(v,u){if(isBlank(v))return "";var n=num(v);if(u==="€"&&n===0)return "";return u==="€"||u==="€/m²"?n.toLocaleString("en-GB"):String(n)}
 var RESET='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 6a3.5 3.5 0 1 0 1-2.5M2.5 1.5v2h2"/></svg>';
+function autoShort(p,k){var s=AUTO[k].short;return typeof s==="function"?s(p):s}
+function hintFor(f,p){var a=AUTO[f.k];return a&&a.hint?a.hint(p):(f.s||"")}
 function badgeHtml(p,k){
   if(!AUTO[k])return "";
-  return isManual(p,k)?'<button type="button" class="badge" data-reset="'+k+'" title="'+esc(AUTO[k].note)+'">'+RESET+'Use estimate</button>'
-                      :'<span class="badge" title="'+esc(AUTO[k].note)+'">Estimate · '+esc(AUTO[k].note.split(":")[0].replace(", full villa refurbishment","").replace(" over the project",""))+'</span>';
+  var est=money(autoVal(p,k));
+  return isManual(p,k)?'<button type="button" class="badge" data-reset="'+k+'" title="Estimate: '+esc(est)+' ('+esc(autoShort(p,k))+')">'+RESET+'Use estimate '+esc(est)+'</button>'
+                      :'<span class="badge" title="'+esc(autoShort(p,k))+'">Estimate</span>';
 }
 function rowHtml(f,p){
-  var need=BLANKABLE[f.k]&&isBlank(p[f.k]);
-  var ph=f.k==="salePrice"?"Add sale price":f.k==="sellPct"?"e.g. 5":f.k==="months"?"e.g. 18":"0";
-  return '<div class="row"><div class="lab"><label for="f-'+f.k+'">'+esc(f.l)+(f.s?'<small>'+esc(f.s)+'</small>':'')+'</label><span id="bd-'+f.k+'">'+badgeHtml(p,f.k)+'</span></div>'+
+  var need=NEED[f.k]&&isBlank(p[f.k]), hint=hintFor(f,p);
+  var ph=f.k==="salePrice"?"Add sale price":f.k==="sellPct"?"e.g. 6.5":f.k==="months"?"e.g. 18":f.k==="sizeM2"?"e.g. 300":"0";
+  return '<div class="row"><div class="lab"><label for="f-'+f.k+'">'+esc(f.l)+'<small id="sm-'+f.k+'"'+(hint?'':' hidden')+'>'+esc(hint)+'</small></label><span id="bd-'+f.k+'">'+badgeHtml(p,f.k)+'</span></div>'+
     '<div class="fld'+(AUTO[f.k]&&!isManual(p,f.k)?' auto':'')+(need?' need':'')+'" id="fl-'+f.k+'">'+(f.u==="€"?'<span>€</span>':'')+'<input id="f-'+f.k+'" data-k="'+f.k+'" inputmode="decimal" autocomplete="off" placeholder="'+ph+'" value="'+esc(fmtIn(p[f.k],f.u))+'">'+(f.u!=="€"?'<span>'+esc(f.u)+'</span>':'')+'</div></div>';
 }
 function refreshAutoUi(p,keys){
   keys.forEach(function(k){
     var inp=$("f-"+k),fl=$("fl-"+k),bd=$("bd-"+k);
     if(inp&&document.activeElement!==inp){var f=FIELDS.find(function(x){return x.k===k});inp.value=fmtIn(p[k],f.u)}
-    if(fl){fl.classList.toggle("auto",!!AUTO[k]&&!isManual(p,k));fl.classList.toggle("need",!!BLANKABLE[k]&&isBlank(p[k]))}
+    if(fl){fl.classList.toggle("auto",!!AUTO[k]&&!isManual(p,k));fl.classList.toggle("need",!!NEED[k]&&isBlank(p[k]))}
     if(bd)bd.innerHTML=badgeHtml(p,k);
+    var sm=$("sm-"+k);if(sm&&AUTO[k]&&AUTO[k].hint){sm.textContent=AUTO[k].hint(p);sm.hidden=false}
   });
 }
 function ringSvg(id,vid){
@@ -182,7 +214,7 @@ function renderSheet(){
    '</section>'+
    '<div class="cols">'+
      '<div class="console glass fade">'+groups+
-       '<div class="grp"><div class="grp-h"><h3><span class="dot" style="background:var(--fg-3)"></span>Notes</h3></div><textarea id="f-notes" data-k="notes" placeholder="Comparables, assumptions, next steps">'+esc(p.notes)+'</textarea></div>'+
+       '<div class="grp"><div class="grp-h"><h3><span class="dot" style="background:var(--fg-3)"></span>Notes</h3></div><textarea id="f-notes" data-k="notes" aria-label="Notes" placeholder="Comparables, assumptions, next steps">'+esc(p.notes)+'</textarea></div>'+
      '</div>'+
      '<div class="res fade">'+
        '<div class="big"><span class="lbl" style="color:var(--mist)">Profit before tax</span><div class="val" id="r-profit">€0</div><p class="hint" id="r-hint" hidden>Enter the expected sale price, selling costs and project length to see profit, ROI and yield.</p>'+
@@ -260,7 +292,7 @@ function onEdit(e){
     p[k]=v;
     if(AUTO[k]){p.manual=Object.assign({},p.manual);p.manual[k]=true;refreshAutoUi(p,[k])}
     if(BLANKABLE[k])refreshAutoUi(p,[k]);
-    if(k==="purchasePrice"||k==="renovation"){var ch=applyAuto(p);refreshAutoUi(p,ch.concat(Object.keys(AUTO)))}
+    if(AUTO_DEPS.indexOf(k)>=0){applyAuto(p);refreshAutoUi(p,Object.keys(AUTO))}
   } else {p[k]=el.value;if(k==="mapLink"||k==="location")renderMap()}
   renderResults(); renderList(); queueSave(sel);
 }
@@ -413,18 +445,22 @@ function queueSave(id,now){
   if(!db){setState("Not saved in this view");return}
   pending[id]=true;setState("Saving…","busy");
   clearTimeout(timers[id]);
-  timers[id]=setTimeout(function(){flush(id)},now?50:700);
+  waiting[id]=true;timers[id]=setTimeout(function(){waiting[id]=false;flush(id)},now?50:700);
 }
+var base={}, sent={}, inflight={}, waiting={};
 function flush(id){
   var p=projects[id];if(!p)return;
   var data=body(p);p.updatedAt=data.updatedAt;p.createdAt=data.createdAt;
-  chains[id]=(chains[id]||Promise.resolve()).then(function(){return db.collection("projects").doc(id).set(data)})
-   .then(function(){pending[id]=false;if(sel===id)setState("Saved","ok")})
+  (sent[id]=sent[id]||[]).push(data.updatedAt);if(sent[id].length>20)sent[id].shift();
+  inflight[id]=(inflight[id]||0)+1;
+  var done=function(){inflight[id]--;if(!inflight[id]&&!waiting[id])pending[id]=false};
+  chains[id]=(chains[id]||Promise.resolve()).then(function(){if(!projects[id])return;return db.collection("projects").doc(id).set(data)})
+   .then(function(){base[id]=JSON.parse(JSON.stringify(data));done();if(sel===id&&!pending[id])setState("Saved","ok")},function(e){done();throw e})
    .catch(function(e){if(sel===id)setState("Could not save: "+((e&&e.message)||"try again"))});
 }
 function saveTax(){if(db)db.doc("settings/assumptions").set({corpTaxPct:taxPct}).catch(function(){})}
 function createProject(){
-  var p=Object.assign({},DEFAULTS,{photos:[],manual:{},createdAt:Date.now(),createdBy:me||"",portfolioId:curPort!=="all"&&portfolios[curPort]?curPort:""});
+  var p=Object.assign({},DEFAULTS,{sellPct:COSTS.sellPct,photos:[],manual:{},createdAt:Date.now(),createdBy:me||"",portfolioId:curPort!=="all"&&portfolios[curPort]?curPort:""});
   if(ownerF!=="all"&&ownerF!==me){ownerF="all";$("ownerF").value="all"}
   var id=db?db.collection("projects").doc().id:("local-"+Date.now());
   projects[id]=p;sortOrder();select(id);queueSave(id,true);
@@ -432,14 +468,15 @@ function createProject(){
 }
 function deleteProject(id){
   var p=projects[id];delete projects[id];sortOrder();sel=order[0]||null;renderList();renderSheet();
-  if(db){clearTimeout(timers[id]);db.collection("projects").doc(id).delete().catch(function(){});
+  if(db){clearTimeout(timers[id]);waiting[id]=false;pending[id]=false;
+    chains[id]=(chains[id]||Promise.resolve()).catch(function(){}).then(function(){return db.collection("projects").doc(id).delete()}).catch(function(){});
     if(assets&&p&&p.photos)p.photos.forEach(function(a){assets.delete(a).catch(function(){})});}
 }
 $("newBtn").onclick=createProject;
 
 /* ---------- profiles ---------- */
 function renderWho(){
-  $("who").innerHTML=me?'<span class="lbl">You</span><button type="button" class="av" id="meBtn" aria-pressed="true" title="Signed in as '+esc(me)+'. Tap to sign out">'+esc(me[0])+'</button>':'';
+  $("who").innerHTML=me?'<span class="lbl">You</span><button type="button" class="av" id="meBtn" title="Signed in as '+esc(me)+'. Tap to sign out" aria-label="Signed in as '+esc(me)+'. Tap to sign out">'+esc(me[0])+'</button>':'';
   $("welcome").hidden=!!me||!signedIn;
   $("welcomeOpts").innerHTML=PEOPLE.map(function(n){return '<button type="button" class="btn btn-ghost btn-sm" data-who="'+n+'">'+n+'</button>'}).join("");
 }
@@ -517,9 +554,9 @@ function saveFile(name,data){
 function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function exportCsv(ids,label){
   if(!ids.length){toast("No projects to export");return}
-  var head=["Project","Location","Status","Portfolio","Added by","Purchase price","Transfer tax %","Transfer tax","Notary lawyer registry","Buying agent and fees","Renovation works","Architect permits works taxes","Holding costs","Total invested","Expected sale price","Selling costs %","Selling costs","Profit before tax","ROI before tax %","Project months","Annual yield before tax %","Corporate tax %","Profit after tax","ROI after tax %","Annual yield after tax %"];
+  var head=["Project","Location","Status","Portfolio","Added by","Purchase price","Transfer tax %","Transfer tax","Lawyer notary registry","Survey and other buying costs","Built area m2","Works cost per m2","Renovation works","Architect licence ICIO","Holding costs","Total invested","Expected sale price","Selling costs %","Selling costs","Profit before tax","ROI before tax %","Project months","Annual yield before tax %","Corporate tax %","Profit after tax","ROI after tax %","Annual yield after tax %"];
   var rows=ids.map(function(id){var p=projects[id],r=calc(p),ok=r.sale>0,f=function(n){return isFinite(n)?(n*100).toFixed(2):""};
-    return [p.name,p.location,p.status,p.portfolioId&&portfolios[p.portfolioId]?portfolios[p.portfolioId].name:"",p.createdBy,r.price,num(p.itpPct),Math.round(r.itp),num(p.legalFees),num(p.buyFees),num(p.renovation),num(p.professional),num(p.holding),Math.round(r.invest),ok?r.sale:"",isBlank(p.sellPct)?"":num(p.sellPct),ok?Math.round(r.sellCosts):"",ok?Math.round(r.profit):"",ok?f(r.roi):"",isBlank(p.months)?"":num(p.months),ok?f(r.ann):"",taxPct,ok?Math.round(r.after):"",ok?f(r.roiA):"",ok?f(r.annA):""]});
+    return [p.name,p.location,p.status,p.portfolioId&&portfolios[p.portfolioId]?portfolios[p.portfolioId].name:"",p.createdBy,r.price,num(p.itpPct),Math.round(r.itp),num(p.legalFees),num(p.buyFees),num(p.sizeM2)||"",num(p.worksM2)||"",num(p.renovation),num(p.professional),num(p.holding),Math.round(r.invest),ok?r.sale:"",isBlank(p.sellPct)?"":num(p.sellPct),ok?Math.round(r.sellCosts):"",ok?Math.round(r.profit):"",ok?f(r.roi):"",isBlank(p.months)?"":num(p.months),ok?f(r.ann):"",taxPct,ok?Math.round(r.after):"",ok?f(r.roiA):"",ok?f(r.annA):""]});
   var csv="\ufeff"+[head].concat(rows).map(function(r){return r.map(csvCell).join(",")}).join("\r\n");
   saveFile("Southline-"+safeName(label)+".csv",new Blob([csv],{type:"text/csv"}));
 }
@@ -584,8 +621,8 @@ function exportProjectPdf(id){
     doc.text(meta,15,y-2);y+=4;
     if(img){var iw=W-30,ih=Math.min(80,iw*img.h/img.w);doc.addImage(img.d,"JPEG",15,y,iw,ih,undefined,"FAST");y+=ih+6}
     y=kpiRow(doc,y,[{l:"Total invested",v:pm(r.invest)},{l:"Expected sale",v:ok?pm(r.sale):"-"},{l:"Profit before tax",v:ok?pm(r.profit):"-",dark:1},{l:"ROI before tax",v:ok?pp(r.roi):"-",dark:1},{l:"Annual yield",v:ok?pp(r.ann):"-",dark:1}]);
-    y=tableRows(doc,y+2,"Acquisition",[["Purchase price",pm(r.price)],["Transfer tax (ITP) at "+num(p.itpPct)+"%",pm(r.itp),"m"],["Notary, lawyer and registry",pm(num(p.legalFees)),"m"],["Buying agent and other fees",pm(num(p.buyFees)),"m"],["Total acquisition",pm(r.acq),"t"]]);
-    y=tableRows(doc,y,"Renovation",[["Renovation works",pm(num(p.renovation))],["Architect, permits and works taxes",pm(num(p.professional)),"m"],["Holding costs",pm(num(p.holding)),"m"],["Total renovation and holding",pm(r.ren),"t"]]);
+    y=tableRows(doc,y+2,"Acquisition",[["Purchase price",pm(r.price)],["Transfer tax (ITP) at "+num(p.itpPct)+"%",pm(r.itp),"m"],["Lawyer, notary and registry",pm(num(p.legalFees)),"m"],["Survey and other buying costs",pm(num(p.buyFees)),"m"],["Total acquisition",pm(r.acq),"t"]]);
+    y=tableRows(doc,y,"Renovation",[["Renovation works"+(num(p.sizeM2)>0?" ("+num(p.sizeM2)+" m² at "+pm(num(p.worksM2))+"/m²)":""),pm(num(p.renovation))],["Architect, licence and ICIO",pm(num(p.professional)),"m"],["Holding costs",pm(num(p.holding)),"m"],["Total renovation and holding",pm(r.ren),"t"]]);
     y=tableRows(doc,y,"Sale and return",[["Expected sale price",ok?pm(r.sale):"Not set"],["Selling costs"+(isBlank(p.sellPct)?"":" at "+num(p.sellPct)+"%"),ok?"-"+pm(r.sellCosts):"-","m"],["Total invested",pm(r.invest),"m"],["Profit before tax",ok?pm(r.profit):"-","t"],["ROI before tax",ok?pp(r.roi):"-"],["Project length",isBlank(p.months)?"Not set":num(p.months)+" months","m"],["Annual yield before tax",ok?pp(r.ann):"-"]]);
     y=tableRows(doc,y,"After tax (example)",[["Corporate tax at "+taxPct+"%",ok?"-"+pm(r.tax):"-","m"],["Profit after tax",ok?pm(r.after):"-","t"],["ROI after tax",ok?pp(r.roiA):"-"],["Annual yield after tax",ok?pp(r.annA):"-"]]);
     if(p.notes){if(y>262){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor.apply(doc,INK);doc.text("Notes",15,y);doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor.apply(doc,MUTED);doc.text(doc.splitTextToSize(p.notes,W-30),15,y+6)}
@@ -635,7 +672,17 @@ addEventListener("appinstalled",function(){var b=$("instBtn");if(b)b.remove()});
 document.addEventListener("click",function(e){if(e.target.closest("[data-close-ios]"))$("iosInstall").hidden=true});
 
 /* a tap-to-continue bar, used when the phone needs a fresh tap to open the share sheet */
-window.SouthlineApp={offerTap:function(title,label,fn){
+window.SouthlineApp={
+  stats:function(){var inv=0,pr=0,invS=0,n=0;order.forEach(function(id){var r=calc(projects[id]);n++;if(r.invest>0){inv+=r.invest;if(r.sale>0){pr+=r.profit;invS+=r.invest}}});return {count:n,invested:inv,profit:pr,roi:invS>0?pr/invS:NaN,loaded:loaded}},
+  recent:function(k){return order.slice().sort(function(a,b){return (projects[b].updatedAt||projects[b].createdAt||0)-(projects[a].updatedAt||projects[a].createdAt||0)}).slice(0,k||3).map(function(id){var p=projects[id],r=calc(p);return {id:id,name:p.name||"Untitled",location:p.location||"",status:p.example?"Example":(p.status||"Evaluating"),photo:p.photos&&p.photos[0]?photoUrl(p.photos[0]):"",profit:r.sale>0?r.profit:NaN,roi:r.sale>0?r.roi:NaN}})},
+  open:function(id){if(projects[id]){if(curPort!=="all"&&projects[id].portfolioId!==curPort){curPort="all";lsSet("sl.port","all")}if(ownerF!=="all"){ownerF="all";$("ownerF").value="all"}select(id)}},
+  createFrom:function(vals){createProject();var p=projects[sel];if(!p)return;Object.keys(vals).forEach(function(k){if(k!=="manual")p[k]=vals[k]});p.manual=Object.assign({},p.manual,vals.manual||{});applyAuto(p);renderList();renderSheet();queueSave(sel,true)},
+  taxPct:function(){return taxPct},
+  costs:{norms:COSTS,legal:function(price){return legalParts(price).total},profRate:profRate},
+  projectList:function(){return order.map(function(id){return {id:id,name:projects[id].name||"Untitled"}}).sort(function(a,b){return a.name.localeCompare(b.name)})},
+  toast:function(m){toast(m)},
+  money:money,compact:compact,pct:pct,num:num,esc:esc,
+  offerTap:function(title,label,fn){
   var bar=$("tapbar");bar.innerHTML='<span>'+esc(title)+'</span><button type="button" class="btn btn-gold btn-sm">'+esc(label)+'</button>';bar.classList.add("on");
   bar.querySelector("button").onclick=function(){bar.classList.remove("on");fn()};
   setTimeout(function(){bar.classList.remove("on")},20000);
@@ -643,20 +690,24 @@ window.SouthlineApp={offerTap:function(title,label,fn){
 
 function offline(){
   $("offline").hidden=false;loaded=true;
-  projects={"local-example":Object.assign({},EXAMPLE,{createdAt:1})};sortOrder();sel="local-example";renderList();renderSheet();
+  projects={"local-example":Object.assign({},EXAMPLE,{createdAt:1})};applyAuto(projects["local-example"]);sortOrder();sel="local-example";renderList();renderSheet();
 }
+/* older versions let a percentage be typed into a € field (e.g. 1.5 for fees): treat those as estimates again */
+function fixPctTypos(p){["legalFees","buyFees","renovation","professional","holding"].forEach(function(k){if(p.manual&&p.manual[k]&&num(p[k])>0&&num(p[k])<100){p.manual=Object.assign({},p.manual);delete p.manual[k]}})}
+function refreshInputs(){var p=projects[sel];if(!p)return;document.querySelectorAll("#sheet [data-k]").forEach(function(el){if(el===document.activeElement)return;var k=el.dataset.k,f=FIELDS.find(function(x){return x.k===k});var v=f?fmtIn(p[k],f.u):(p[k]==null?"":String(p[k]));if(el.value!==v)el.value=v});refreshAutoUi(p,Object.keys(AUTO))}
 function same(a,b){var x=Object.assign({},a),y=Object.assign({},b);delete x.updatedAt;delete y.updatedAt;return JSON.stringify(x)===JSON.stringify(y)}
 
 /* ---------- sign in ---------- */
-var recovering=/type=recovery/.test(location.hash);
+var recovering=!!B&&(B.linkType==="recovery"||B.linkType==="invite"), inviting=!!B&&B.linkType==="invite";
 function gate(mode,msg){
   var g=$("gate");g.hidden=false;g.setAttribute("data-mode",mode);
   var e=$("gErr");e.textContent=msg||"";e.hidden=!msg;
-  $("gTitle").textContent=mode==="recover"?"Choose a new password":mode==="forgot"?"Reset your password":"Sign in";
-  $("gSub").textContent=mode==="recover"?"Pick a password you'll remember. You'll use it on every device.":mode==="forgot"?"Enter your email and we'll send you a link to set a new password.":"For Marcus, Emma and Yannick only.";
+  $("gTitle").textContent=mode==="recover"?(inviting?"Welcome to Southline":"Choose a new password"):mode==="forgot"?"Reset your password":"Sign in";
+  $("gSub").textContent=mode==="recover"?(inviting?"Choose a password. You'll use it with your email to sign in on every device.":"Pick a password you'll remember. You'll use it on every device."):mode==="forgot"?"Enter your email and we'll send you a link to set a new password.":"For Marcus, Emma and Yannick only.";
   $("gEmailRow").hidden=mode==="recover";$("gPwRow").hidden=mode==="forgot";
+  $("gKeepRow").hidden=mode!=="login";
   $("gPw").setAttribute("autocomplete",mode==="recover"?"new-password":"current-password");
-  $("gGo").textContent=mode==="recover"?"Save password":mode==="forgot"?"Send reset link":"Sign in";
+  $("gGo").textContent=mode==="recover"?(inviting?"Save password and open the app":"Save password"):mode==="forgot"?"Send reset link":"Sign in";
   $("gAlt").textContent=mode==="forgot"?"Back to sign in":"Forgot password?";$("gAlt").hidden=mode==="recover";
 }
 function friendly(e){var m=String(e&&e.message||e||"");
@@ -671,13 +722,14 @@ $("gForm").addEventListener("submit",function(ev){
   btn.disabled=true;var done=function(){btn.disabled=false};
   if(mode==="forgot"){B.resetPassword(em).then(function(){done();gate("login","Check your email for the reset link. Open it, set a new password, then sign in here.")}).catch(function(e){done();gate("forgot",friendly(e))});return}
   if(mode==="recover"){if(pw.length<8){done();gate("recover","The password needs at least 8 characters.");return}
-    B.newPassword(pw).then(function(){done();recovering=false;history.replaceState(null,"",location.pathname);$("gate").hidden=true;boot()}).catch(function(e){done();gate("recover",friendly(e))});return}
-  B.signIn(em,pw).then(function(){done();$("gPw").value="";$("gate").hidden=true;boot()}).catch(function(e){done();gate("login",friendly(e))});
+    B.newPassword(pw).then(function(){done();recovering=false;inviting=false;history.replaceState(null,"",location.pathname);$("gate").hidden=true;boot()}).catch(function(e){done();gate("recover",friendly(e))});return}
+  B.signIn(em,pw,$("gKeep").checked).then(function(){done();$("gPw").value="";$("gate").hidden=true;boot()}).catch(function(e){done();gate("login",friendly(e))});
 });
 
 var booted=false;
 function boot(){
   if(booted)return;booted=true;signedIn=true;
+  setTimeout(function(){try{dispatchEvent(new Event("southline:signedin"))}catch(_){}},0);
   me=B.name();if(PEOPLE.indexOf(me)<0)me=null;
   db=B.db;assets=B.assets;downloads=B.downloads;
   renderWho();renderSheet();
@@ -689,16 +741,23 @@ function boot(){
   },function(){});
   db.collection("projects").onSnapshot(function(snap){
     clearTimeout(t);loaded=true;
-    var next={};
+    var next={},merged=[];
     snap.docs.forEach(function(d){
-      if(pending[d.id]&&projects[d.id])next[d.id]=projects[d.id];
-      else{var np=Object.assign({},DEFAULTS,JSON.parse(JSON.stringify(d.data()||{})));if(!d.data().manual){np.manual=null;legacyManual(np)}next[d.id]=np}
+      var srv=d.data()||{};
+      if(pending[d.id]&&projects[d.id]){
+        /* someone else saved this project while we have unsaved edits: keep our changed fields, take theirs */
+        var b0=base[d.id],mine=(sent[d.id]||[]).indexOf(srv.updatedAt)>=0;
+        if(b0&&!mine&&!same(srv,b0)){var loc=projects[d.id];Object.keys(srv).forEach(function(k){if(k!=="updatedAt"&&JSON.stringify(loc[k])===JSON.stringify(b0[k]))loc[k]=JSON.parse(JSON.stringify(srv[k]))});base[d.id]=JSON.parse(JSON.stringify(srv));merged.push(d.id)}
+        next[d.id]=projects[d.id];
+      }
+      else{var np=Object.assign({},DEFAULTS,JSON.parse(JSON.stringify(srv)));if(!srv.manual){np.manual=null;legacyManual(np)}fixPctTypos(np);applyAuto(np);base[d.id]=JSON.parse(JSON.stringify(srv));next[d.id]=np}
     });
     Object.keys(projects).forEach(function(id){if(pending[id]&&!next[id])next[id]=projects[id]});
     var selChanged=sel&&!pending[sel]&&projects[sel]&&next[sel]&&!same(next[sel],projects[sel]);
     projects=next;sortOrder();
     if(!sel||!projects[sel]){var v0=visible();sel=v0[0]||order[0]||null;renderList();renderSheet();return}
     renderList();
+    merged.forEach(function(id){queueSave(id);if(id===sel){refreshInputs();renderResults();renderPhotos()}});
     if(selChanged){var ae=document.activeElement;if(!ae||!$("sheet").contains(ae)){renderSheet()}else{renderResults();renderPhotos()}}
   },function(err){clearTimeout(t);loaded=true;var l=$("list");if(l)l.innerHTML='<p class="empty glass">Could not load projects ('+esc(err&&err.code||"error")+'). Reload the app to try again.</p>'});
 }
@@ -706,6 +765,7 @@ function boot(){
 renderWho();renderList();renderSheet();showInstall();
 if(!B||!B.configured){offline();return}
 B.onRecovery(function(){recovering=true;gate("recover")});
+try{$("gKeep").checked=B.keep();var se=B.savedEmail();if(se)$("gEmail").value=se}catch(_){}
 B.session().then(function(u){
   if(recovering){gate("recover");return}
   if(u)boot();else gate("login");

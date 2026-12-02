@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
         const cont = url.searchParams.get("continue");
         if (!cont) break;
         url = new URL(cont);
+        if (url.protocol !== "https:" || !ALLOWED.test(url.hostname)) return res.status(400).json({ error: "not a Google Maps link" });
         continue;
       }
       if (/\/maps\/(place|search)\/|[@!]3?d?-?\d+\.\d+|[?&](q|ll|query)=/.test(url.pathname + url.search) && !/goo\.gl|g\.co/.test(url.hostname)) break;
