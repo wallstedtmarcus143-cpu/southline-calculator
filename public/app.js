@@ -14,7 +14,7 @@ var FIELDS=[
  {g:"acq",k:"buyFees",l:"Survey and other buying costs",u:"€"},
  {g:"ren",k:"sizeM2",l:"Built area",s:"Optional. Fill in to estimate the works by m²",u:"m²"},
  {g:"ren",k:"worksM2",l:"Works cost per m²",s:"Incl. VAT. Refresh 800–1,100, full reform 1,300–1,800, luxury 2,000+",u:"€/m²"},
- {g:"ren",k:"renovation",l:"Renovation works",s:"Builder's price incl. 21% VAT",u:"€"},
+ {g:"ren",k:"renovation",l:"Renovation works",s:"Total works cost, VAT included",u:"€"},
  {g:"ren",k:"professional",l:"Architect, licence and ICIO",u:"€"},
  {g:"ren",k:"holding",l:"Holding costs",u:"€"},
  {g:"sale",k:"salePrice",l:"Expected sale price",u:"€"},
@@ -49,7 +49,7 @@ var AUTO={
  renovation:{val:function(p){var a=num(p.sizeM2);return a>0?r100(a*(num(p.worksM2)||COSTS.worksM2)):r100(num(p.purchasePrice)*COSTS.renPctOfPrice/100)},
    short:function(p){return num(p.sizeM2)>0?"area × cost per m²":"35% of price until you add the area"}},
  professional:{val:function(p){return r100(num(p.renovation)*profRate())},short:"architects, ICIO 4%, licence",
-   hint:function(p){var w=num(p.renovation),x=profParts(w);return w?"Architect and aparejador "+k0(x.arch)+" (11% + VAT) · ICIO "+k0(x.icio)+" · licence "+k0(x.licence)+", on a builder's base cost of "+k0(x.pem):"Architect and aparejador 11% + VAT, ICIO 4% and licence 0.5% of the builder's base cost"}},
+   hint:function(p){var w=num(p.renovation),x=profParts(w);return w?"Architect and aparejador "+k0(x.arch)+" · ICIO "+k0(x.icio)+" · licence "+k0(x.licence)+", VAT incl. About 12.4% of the works":"Architect and aparejador, ICIO and licence: about 12.4% of the works"}},
  holding:{val:function(p){var m=num(p.months)||12;return r100(num(p.purchasePrice)*COSTS.holdPctYear/100*m/12)},short:"0.8% of price a year",
    hint:function(p){return "IBI, rubbish tax, insurance, utilities, pool and garden over "+(num(p.months)||12)+" months. Add loan interest if you borrow"}}
 };

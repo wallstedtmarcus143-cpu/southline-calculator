@@ -132,9 +132,9 @@ var CALC={
  offer:{
   intro:"Start from what the villa will sell for and the return you want. This gives the highest price you can pay.",
   groups:[
-   {t:"After renovation",c:"#E8CF9C",f:[{k:"sale",l:"Expected sale price",u:"€",d:2200000},{k:"sellPct",l:"Selling costs",s:"Agent 5% + VAT, lawyer, plusvalía: about 6.5%",u:"%",d:6.5},{k:"works",l:"Renovation works",s:"Builder's price incl. VAT",u:"€",d:450000}]},
+   {t:"After renovation",c:"#E8CF9C",f:[{k:"sale",l:"Expected sale price",u:"€",d:2200000},{k:"sellPct",l:"Selling costs",s:"Agent 5% + VAT, lawyer, plusvalía: about 6.5%",u:"%",d:6.5},{k:"works",l:"Renovation works",s:"Total works cost, VAT included",u:"€",d:450000}]},
    {t:"Your target",c:"#C6A26B",f:[{k:"roi",l:"Target ROI before tax",s:"Profit ÷ total invested",u:"%",d:25},{k:"months",l:"Project length",s:"Purchase to completed sale",u:"mo",d:18}]},
-   {t:"Buying and holding costs",c:"#3E6B86",f:[{k:"itpPct",l:"Transfer tax (ITP)",s:"Andalucía 7%",u:"%",d:7},{k:"buyPct",l:"Lawyer, notary, registry, survey",s:"About 1.7% of the price, VAT included. Add a buying agent here if you use one",u:"%",d:1.7},{k:"holdPct",l:"Holding costs per year",s:"IBI, insurance, utilities, upkeep: about 0.8% of the price",u:"%",d:0.8},{k:"profPct",l:"Architect, licence and ICIO",s:"About 12.4% of the builder's price",u:"%",d:12.4}]}
+   {t:"Buying and holding costs",c:"#3E6B86",f:[{k:"itpPct",l:"Transfer tax (ITP)",s:"Andalucía 7%",u:"%",d:7},{k:"buyPct",l:"Lawyer, notary, registry, survey",s:"About 1.7% of the price, VAT included. Add a buying agent here if you use one",u:"%",d:1.7},{k:"holdPct",l:"Holding costs per year",s:"IBI, insurance, utilities, upkeep: about 0.8% of the price",u:"%",d:0.8},{k:"profPct",l:"Architect, licence and ICIO",s:"About 12.4% of the works",u:"%",d:12.4}]}
   ],
   calc:function(v){
    var hold=v.holdPct*(v.months>0?v.months:12)/12, onPrice=(v.itpPct+v.buyPct+hold)/100;
@@ -146,7 +146,7 @@ var CALC={
      bands:bands.map(function(b){return [b,maxFor(b)]}),cur:v.roi,
      lines:[["Expected sale price",money(v.sale)],["Selling costs",money(-v.sale*v.sellPct/100),"m"],["Renovation incl. architect and permits",money(-v.works*(1+v.profPct/100)),"m"],["Transfer tax, lawyer, notary and registry",money(-price*(v.itpPct+v.buyPct)/100),"m"],["Holding costs over "+(v.months>0?v.months:12)+" months",money(-price*hold/100),"m"],["Maximum purchase price",money(price),"t"]],
      action:price>0?{l:"Start a project at this price",vals:{purchasePrice:Math.round(price/1000)*1000,salePrice:v.sale,sellPct:v.sellPct,itpPct:v.itpPct,renovation:v.works,months:v.months||null,name:"New deal",manual:{renovation:true}}}:null,
-     note:"Offer bands show the price for a lower or higher target return. Uses the same Marbella cost norms as the deal sheet: lawyer 1% + VAT, notary and registry by the official scale, architects 11% + VAT, ICIO 4% and licence 0.5% of the builder's base cost. A project started from here matches within a few hundred euros."};
+     note:"Offer bands show the price for a lower or higher target return. Uses the same Marbella cost norms as the deal sheet: lawyer 1% + VAT, notary and registry by the official scale, architects 11% + VAT, ICIO and licence, about 12.4% of the works. A project started from here matches within a few hundred euros."};
   }}
 };
 var vals={}, qObs=null;
