@@ -37,3 +37,9 @@ Sign in once on each device. The app then opens full screen from its own icon, w
 Open Supabase, then **SQL Editor**, then **New query**. Paste everything from `supabase/setup-reminders.sql` and press **Run**. This turns on:
 - the **iPhone / Mac, Google and Outlook** buttons in the Team calendar, which add the shared calendar to your own calendar app, and
 - **push reminders**: tap **Turn on reminders** in the Team calendar on each phone (iPhone: open the app from its Home Screen icon first).
+
+## 6. Keep every saved change (one time)
+
+Open Supabase, then **SQL Editor**, then **New query**. Paste everything from `supabase/protect-data.sql` and press **Run**. From then on the database keeps the previous version of every project, portfolio and calendar entry whenever one is changed or deleted, in the `docs_history` table, so nothing saved can be lost. It also puts back any portfolio that projects still belong to but that is missing, and ends with a list of every portfolio and how many projects it holds.
+
+The app itself never removes saved data on an update. Deleting a portfolio only marks it as deleted, and a deleted project is copied to the trash first, so both can be brought back.

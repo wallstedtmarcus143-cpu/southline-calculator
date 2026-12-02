@@ -45,10 +45,28 @@ function emit(col){
   var rows=Object.keys(cache[col]||{}).map(function(id){return {data:cache[col][id]}});
   ensureSigned(photoIds(rows)).then(function(){var s=snapFor(col);ls.forEach(function(l){try{l.cb(s)}catch(e){console.error(e)}})});
 }
+/* Loading never wipes what is on screen: the sign-in is checked first (a lapsed sign-in reads as an
+   empty list, not an error), an empty answer where there was data is checked again before it is
+   believed, and a failed load keeps the last data and tries again a little later. */
+function rawFetch(col){
+  return sb.auth.getSession().then(function(){
+    return sb.from("docs").select("id,data").eq("collection",col);
+  }).then(function(r){if(r.error)throw r.error;var m={};(r.data||[]).forEach(function(row){m[row.id]=row.data||{}});return m});
+}
 function fetchCol(col){
-  return sb.from("docs").select("id,data").eq("collection",col).then(function(r){
-    if(r.error)throw r.error;
-    var m={};(r.data||[]).forEach(function(row){m[row.id]=row.data||{}});cache[col]=m;return m;
+  return rawFetch(col).then(function(m){
+    var had=cache[col]&&Object.keys(cache[col]).length;
+    if(had&&!Object.keys(m).length){
+      return (sb.auth.refreshSession?sb.auth.refreshSession():Promise.resolve()).catch(function(){}).then(function(){return rawFetch(col)});
+    }
+    return m;
+  }).then(function(m){cache[col]=m;return m});
+}
+function loadCol(col,tries){
+  return fetchCol(col).then(function(){emit(col)}).catch(function(e){
+    var wait=[2000,5000,15000,30000,60000][Math.min(tries||0,4)];
+    setTimeout(function(){if((listeners[col]||[]).length)loadCol(col,(tries||0)+1)},wait);
+    throw e;
   });
 }
 function startChannel(){
@@ -62,7 +80,7 @@ function startChannel(){
 }
 /* phones pause the connection when the app is in the background: refresh on return */
 function refreshAll(){
-  Object.keys(listeners).forEach(function(col){if((listeners[col]||[]).length)fetchCol(col).then(function(){emit(col)}).catch(function(){})});
+  Object.keys(listeners).forEach(function(col){if((listeners[col]||[]).length)loadCol(col).catch(function(){})});
   if(channel&&channel.state!=="joined"){try{sb.removeChannel(channel)}catch(_){}channel=null;startChannel()}
 }
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sb&&currentUser)refreshAll()});
@@ -94,7 +112,7 @@ var db={
       onSnapshot:function(cb,err){
         var l={cb:cb};(listeners[col]=listeners[col]||[]).push(l);
         startChannel();
-        fetchCol(col).then(function(){emit(col)}).catch(function(e){if(err)err({code:e&&(e.code||e.message)||"error"})});
+        loadCol(col).catch(function(e){if(err)err({code:e&&(e.code||e.message)||"error"})});
         return function(){listeners[col]=(listeners[col]||[]).filter(function(x){return x!==l})};
       }
     };

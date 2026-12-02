@@ -63,6 +63,11 @@ var PEOPLE=["Marcus","Emma","Yannick"], portfolios={}, portOrder=[];
 function lsGet(k){try{return localStorage.getItem(k)}catch(_){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(_){}}
 var me=null, signedIn=false, B=window.SouthlineBackend;
+/* portfolios last seen on this device: shown straight away while the live list loads, and used to
+   bring back the name of a portfolio if it ever goes missing from the database */
+function cachedPorts(){try{var c=JSON.parse(lsGet("sl.ports")||"{}");return c&&typeof c==="object"?c:{}}catch(_){return {}}}
+(function(){var c=cachedPorts();Object.keys(c).forEach(function(id){if(c[id]&&c[id].name&&!c[id].deleted)portfolios[id]=c[id]})})();
+var portsAll={}, portsLoaded=false, projLoaded=false, restored={};
 var curPort=lsGet("sl.port")||"all", ownerF="all", addingPort=false, renamingPort=false;
 var pending={}, timers={}, chains={}, last={};
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -412,7 +417,7 @@ function renderPhotos(){
   box.onclick=function(e){
     var c=e.target.closest("[data-cover]"),r=e.target.closest("[data-rm]");
     if(c){var a=ph.slice();var x=a.splice(+c.dataset.cover,1)[0];a.unshift(x);p.photos=a;renderPhotos();renderList();queueSave(sel,true)}
-    if(r){var a2=ph.slice();var gone=a2.splice(+r.dataset.rm,1)[0];p.photos=a2;renderPhotos();renderList();queueSave(sel,true);if(assets&&!order.some(function(o){return (projects[o].photos||[]).indexOf(gone)>=0}))assets.delete(gone).catch(function(){})}
+    if(r){var a2=ph.slice();var gone=a2.splice(+r.dataset.rm,1)[0];p.photos=a2;renderPhotos();renderList();queueSave(sel,true)}
   };
   var up=$("up"); if(up)up.onchange=function(){uploadFiles(Array.prototype.slice.call(up.files||[]))};
 }
@@ -476,8 +481,9 @@ function createProject(){
 function deleteProject(id){
   var p=projects[id];delete projects[id];sortOrder();sel=order[0]||null;renderList();renderSheet();
   if(db){clearTimeout(timers[id]);waiting[id]=false;pending[id]=false;
-    chains[id]=(chains[id]||Promise.resolve()).catch(function(){}).then(function(){return db.collection("projects").doc(id).delete()}).catch(function(){});
-    if(assets&&p&&p.photos)p.photos.forEach(function(a){var shared=order.some(function(o){return (projects[o].photos||[]).indexOf(a)>=0});if(!shared)assets.delete(a).catch(function(){})});}
+    /* a copy goes to the trash first (photos are kept), so a deleted project can always be brought back */
+    var copy=Object.assign({},p||{},{deletedAt:Date.now(),deletedBy:me||"",fromId:id});
+    chains[id]=(chains[id]||Promise.resolve()).catch(function(){}).then(function(){return db.collection("trash").doc("project-"+id).set(copy)}).then(function(){return db.collection("projects").doc(id).delete()}).catch(function(){toast("Could not delete the project. Try again.")});}
 }
 $("newBtn").onclick=createProject;
 
@@ -580,9 +586,31 @@ function createPortfolio(name,quiet){
 function renamePortfolio(id,name){if(!portfolios[id])return;portfolios[id]=Object.assign({},portfolios[id],{name:name});if(db)db.collection("portfolios").doc(id).set(portfolios[id]).catch(function(){});refreshPortSelect()}
 function deletePortfolio(id){
   order.forEach(function(pid){var p=projects[pid];if(inPort(p,id)){setPids(p,pids(p).filter(function(x){return x!==id}));queueSave(pid,true)}});
-  delete portfolios[id];sortPorts();curPort="all";lsSet("sl.port","all");
-  if(db)db.collection("portfolios").doc(id).delete().catch(function(){});
+  var gone=Object.assign({},portfolios[id],{deleted:true,deletedAt:Date.now(),deletedBy:me||""});
+  delete portfolios[id];portsAll[id]=gone;sortPorts();curPort="all";lsSet("sl.port","all");
+  /* kept in the database marked as deleted, so it can always be brought back */
+  if(db)db.collection("portfolios").doc(id).set(gone).catch(function(){});
   renderList();renderSheet();toast("Portfolio deleted. Its projects are still in All projects.");
+}
+/* If a project still points to a portfolio that is missing from the database (and was never deleted
+   in the app), put the portfolio back, with its last known name, so no folder is ever lost. */
+var restoreT;
+function restoreMissingPorts(){
+  if(!db||!portsLoaded||!projLoaded)return;
+  clearTimeout(restoreT);
+  restoreT=setTimeout(function(){
+    if(!portsLoaded||!projLoaded)return;
+    var cache=cachedPorts(),n=0,missing=[];
+    order.forEach(function(pid){pids(projects[pid]).forEach(function(x){if(x&&!portsAll[x]&&!restored[x]&&missing.indexOf(x)<0)missing.push(x)})});
+    missing.forEach(function(id){
+      restored[id]=true;n++;
+      var c=cache[id]||{};
+      var doc={name:c.name||("Restored portfolio"+(missing.length>1?" "+n:"")),createdAt:c.createdAt||Date.now(),createdBy:c.createdBy||"",restoredAt:Date.now()};
+      portfolios[id]=doc;portsAll[id]=doc;
+      db.collection("portfolios").doc(id).set(doc).catch(function(){restored[id]=false});
+    });
+    if(missing.length){sortPorts();renderList();refreshPortSelect();toast(missing.length===1?"A missing portfolio was brought back":"Brought back "+missing.length+" missing portfolios")}
+  },3000);
 }
 function refreshPortSelect(){var b=$("portBtn");if(b&&projects[sel])b.innerHTML=portLabel(projects[sel]);var m=$("portMenu");if(m&&!m.hidden)renderPortMenu()}
 
@@ -780,8 +808,10 @@ function boot(){
   var t=setTimeout(function(){if(!loaded){loaded=true;var l=$("list");if(l&&!order.length)l.innerHTML='<p class="empty glass">Projects are taking a while to load. This list fills in as soon as they arrive.</p>'}},10000);
   db.doc("settings/assumptions").get().then(function(s){var d=s.exists&&s.data();if(d&&isFinite(d.corpTaxPct)){taxPct=d.corpTaxPct;var tr=$("taxRange"),ti=$("taxIn");if(tr){tr.value=Math.min(40,taxPct);ti.value=taxPct}renderResults();renderList()}}).catch(function(){});
   db.collection("portfolios").onSnapshot(function(snap){
-    var n={};snap.docs.forEach(function(d){n[d.id]=Object.assign({},d.data())});
-    portfolios=n;sortPorts();renderList();refreshPortSelect();
+    var n={},all={};snap.docs.forEach(function(d){var x=Object.assign({},d.data());all[d.id]=x;if(!x.deleted)n[d.id]=x});
+    portsAll=all;portfolios=n;portsLoaded=true;
+    var keep=cachedPorts();Object.keys(all).forEach(function(id){keep[id]=all[id]});lsSet("sl.ports",JSON.stringify(keep));
+    sortPorts();renderList();refreshPortSelect();restoreMissingPorts();
   },function(){});
   db.collection("projects").onSnapshot(function(snap){
     clearTimeout(t);loaded=true;
@@ -798,12 +828,12 @@ function boot(){
     });
     Object.keys(projects).forEach(function(id){if(pending[id]&&!next[id])next[id]=projects[id]});
     var selChanged=sel&&!pending[sel]&&projects[sel]&&next[sel]&&!same(next[sel],projects[sel]);
-    projects=next;sortOrder();
+    projects=next;sortOrder();projLoaded=true;restoreMissingPorts();
     if(!sel||!projects[sel]){var v0=visible();sel=v0[0]||order[0]||null;renderList();renderSheet();return}
     renderList();
     merged.forEach(function(id){queueSave(id);if(id===sel){refreshInputs();renderResults();renderPhotos()}});
     if(selChanged){var ae=document.activeElement;if(!ae||!$("sheet").contains(ae)){renderSheet()}else{renderResults();renderPhotos()}}
-  },function(err){clearTimeout(t);loaded=true;var l=$("list");if(l)l.innerHTML='<p class="empty glass">Could not load projects ('+esc(err&&err.code||"error")+'). Reload the app to try again.</p>'});
+  },function(err){clearTimeout(t);loaded=true;var l=$("list");if(l)l.innerHTML='<p class="empty glass">Could not load projects ('+esc(err&&err.code||"error")+'). Trying again…</p>'});
 }
 
 renderWho();renderList();renderSheet();showInstall();
