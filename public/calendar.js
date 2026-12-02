@@ -38,6 +38,7 @@ function projName(id){var p=(A.projectList?A.projectList():[]).filter(function(x
 /* ---------- data ---------- */
 function start(){
   if(unsub||!B||!B.db)return;
+  registerOrigin();syncPush();
   unsub=B.db.collection("events").onSnapshot(function(snap){
     var n={};snap.docs.forEach(function(d){n[d.id]=d.data()});events=n;loaded=true;
     if(document.body.getAttribute("data-view")==="cal")render();
@@ -100,6 +101,7 @@ document.addEventListener("click",function(ev){
   if((b=t.closest("[data-new-ev]"))){openEditor(null,b.getAttribute("data-new-ev")||selDay);return}
   if((b=t.closest("[data-ev]"))){openEditor(b.getAttribute("data-ev"));return}
   if((b=t.closest("[data-sub]"))){subscribe(b.getAttribute("data-sub"));return}
+  if((b=t.closest("[data-push]"))){if(b.getAttribute("data-push")==="on")pushOn();else pushOff();return}
 });
 
 /* ---------- editor ---------- */
@@ -185,29 +187,76 @@ function ics(evs){
 }
 
 /* ---------- live subscription for phone calendars ---------- */
+function isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function standalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
+function pushSupported(){return !(B&&B.native)&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+var pushState=lsGet("sl.push")==="1"?"on":"off", needsSetup=false;
 function subCard(){
-  var tok=lsGet("sl.calfeed");
-  return '<div class="card glass fade subc"><div class="card-h"><h3>In your phone\'s calendar</h3></div>'+
-    '<p class="tip">Subscribe once and every team event, with its reminder, appears in your iPhone, Google or Outlook calendar. It updates by itself.</p>'+
-    '<div class="evacts" style="margin-top:.8rem"><button type="button" class="btn btn-ghost btn-sm" data-sub="open">'+CAL_S+'Subscribe on this device</button><button type="button" class="btn btn-ghost btn-sm" data-sub="copy">Copy link</button></div>'+
-    (tok?'':'')+'</div>';
+  var rem;
+  if(pushState==="on")rem='<p class="tip"><b class="okdot"></b>Reminders are on for this device. You get them even when the app is closed.</p><div class="evacts"><button type="button" class="btn btn-ghost btn-sm" data-push="off">Turn off on this device</button></div>';
+  else if(!pushSupported()&&isIOS()&&!standalone())rem='<p class="tip">On iPhone, open Southline from its Home Screen icon, then turn reminders on here. Safari tabs can\'t get reminders.</p>';
+  else if(!pushSupported())rem='<p class="tip">This browser can\'t get reminders. Install the app on your phone, or add the calendar below to get its alerts.</p>';
+  else rem='<p class="tip">Get a notification before each event you are part of, even when the app is closed.</p><div class="evacts"><button type="button" class="btn btn-gold btn-sm" data-push="on"'+(pushState==="busy"?' disabled':'')+'>'+BELL+(pushState==="busy"?'Turning on…':'Turn on reminders')+'</button></div>';
+  return '<div class="card glass fade subc"><div class="card-h"><h3>Reminders and your calendar</h3></div>'+
+    (needsSetup?'<p class="tip warn">This needs a one-time database step: run <b>setup-reminders.sql</b> in Supabase.</p>':'')+
+    '<span class="flbl">Reminders on this device</span>'+rem+
+    '<span class="flbl" style="margin-top:1rem">Add the team calendar to</span>'+
+    '<div class="evacts subs"><button type="button" class="btn btn-ghost btn-sm" data-sub="apple">'+CAL_S+'iPhone / Mac</button><button type="button" class="btn btn-ghost btn-sm" data-sub="google">'+CAL_S+'Google</button><button type="button" class="btn btn-ghost btn-sm" data-sub="outlook">'+CAL_S+'Outlook</button><button type="button" class="btn btn-ghost btn-sm" data-sub="copy">Copy link</button></div>'+
+    '<p class="tip" style="margin-top:.6rem">Updates by itself. Google refreshes every few hours, Apple and Outlook about hourly.</p></div>';
 }
+function setupMissing(e){var m=String(e&&(e.message||e.code)||"");return /cal_feeds|push_subs|relation|schema cache|does not exist|PGRST20|42P01/i.test(m)}
 function feedToken(){
   var t=lsGet("sl.calfeed");if(t)return Promise.resolve(t);
   var a=new Uint8Array(24);crypto.getRandomValues(a);t=Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2)}).join("");
   return B.client.from("cal_feeds").insert({token:t}).then(function(r){if(r.error)throw r.error;lsSet("sl.calfeed",t);return t});
 }
 function subscribe(how){
+  /* open a window straight away so the browser doesn't block it after the network call */
+  var w=(how==="google"||how==="outlook")?window.open("about:blank","_blank"):null;
   feedToken().then(function(t){
-    var url=(B.native&&B.webUrl?B.webUrl.replace(/^https?:\/\//,""):location.host)+"/api/calendar?t="+t;
-    if(how==="copy"){var full="https://"+url;(navigator.clipboard?navigator.clipboard.writeText(full):Promise.reject()).then(function(){A.toast("Link copied. In Google Calendar: Other calendars, From URL.")}).catch(function(){prompt("Copy this calendar link",full)});return}
-    if(/Android/i.test(navigator.userAgent)){window.open("https://calendar.google.com/calendar/r?cid="+encodeURIComponent("webcal://"+url),"_blank","noopener");return}
+    var url=(B.native&&B.webUrl?B.webUrl.replace(/^https?:\/\//,""):location.host)+"/api/calendar?t="+t, https="https://"+url;
+    if(how==="copy"){(navigator.clipboard?navigator.clipboard.writeText(https):Promise.reject()).then(function(){A.toast("Calendar link copied")}).catch(function(){prompt("Copy this calendar link",https)});return}
+    if(how==="google"){var g="https://calendar.google.com/calendar/r?cid="+encodeURIComponent("webcal://"+url);if(w)w.location.href=g;else location.href=g;return}
+    if(how==="outlook"){var o="https://outlook.live.com/calendar/0/addfromweb?url="+encodeURIComponent(https)+"&name="+encodeURIComponent("Southline team");if(w)w.location.href=o;else location.href=o;return}
     location.href="webcal://"+url;
-  }).catch(function(e){A.toast(/cal_feeds|relation|schema/i.test(String(e&&e.message))?"Phone calendar links need a one-time database step. See setup-calendar.sql.":"Could not create the calendar link. Try again.")});
+  }).catch(function(e){if(w)try{w.close()}catch(_){}
+    if(setupMissing(e)){needsSetup=true;render();A.toast("This needs a one-time database step first.")}else A.toast("Could not create the calendar link. Try again.")});
 }
+function b64u(s){var p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o}
+function pushOn(){
+  if(!pushSupported())return;
+  pushState="busy";render();
+  var fail=function(msg){pushState="off";render();if(msg)A.toast(msg)};
+  Notification.requestPermission().then(function(p){
+    if(p!=="granted"){fail(p==="denied"?"Notifications are blocked. Allow them for Southline in your phone's settings.":"");return}
+    return fetch("/api/push?key=1",{cache:"no-store"}).then(function(r){if(r.status===503)throw {ready:false};if(!r.ok)throw new Error("key");return r.json()}).then(function(j){
+      return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(j.key)})})});
+    }).then(function(sub){
+      var k=sub.toJSON().keys||{};
+      return B.client.from("push_subs").upsert({endpoint:sub.endpoint,name:B.name()||"",p256dh:k.p256dh,auth:k.auth}).then(function(r){if(r.error)throw r.error});
+    }).then(function(){
+      lsSet("sl.push","1");pushState="on";needsSetup=false;render();
+      navigator.serviceWorker.ready.then(function(r){r.showNotification("Reminders are on",{body:"You'll get team calendar reminders on this device.",icon:"/icons/icon-192.png",tag:"sl-test"})}).catch(function(){});
+    });
+  }).catch(function(e){
+    if(e&&e.ready===false){needsSetup=true;fail("Reminders are still being set up. If you've run the setup step, try again in a minute.");return}
+    if(setupMissing(e)){needsSetup=true;fail("This needs a one-time database step first.");return}
+    fail("Could not turn on reminders. Try again.");
+  });
+}
+function pushOff(){
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){
+    if(!sub)return;var ep=sub.endpoint;return sub.unsubscribe().then(function(){return B.client.from("push_subs").delete().eq("endpoint",ep)});
+  }).catch(function(){}).then(function(){try{localStorage.removeItem("sl.push")}catch(_){}pushState="off";render();A.toast("Reminders turned off on this device")});
+}
+/* the app tells the database its address once per session, so reminders know where to go */
+function registerOrigin(){if(!B||!B.client||B.native||!/^https:/.test(location.origin))return;try{B.client.rpc("push_set_origin",{p_origin:location.origin}).then(function(){},function(){})}catch(_){}}
+/* keep the switch honest if the phone dropped the subscription */
+function syncPush(){if(!pushSupported()||pushState!=="on")return;navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s){try{localStorage.removeItem("sl.push")}catch(_){}pushState="off";if(document.body.getAttribute("data-view")==="cal")render()}}).catch(function(){})}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="open"&&window.SouthlineViews)window.SouthlineViews.go("cal")});
 
 /* ---------- reminders while the app is open ---------- */
-function askNotify(){try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(_){}}
+function askNotify(){if(pushState==="off"&&pushSupported()&&!lsGet("sl.pushAsked")){lsSet("sl.pushAsked","1");setTimeout(function(){A.offerTap("Get reminders on this phone, even when the app is closed?","Turn on",pushOn)},900)}}
 function seen(){try{return JSON.parse(lsGet("sl.reminded")||"{}")}catch(_){return {}}}
 function checkReminders(){
   var now=Date.now(),s=seen(),changed=false,me=B&&B.name&&B.name();
@@ -220,7 +269,7 @@ function checkReminders(){
 }
 function fire(id,e){
   var body=prettyDay(e.date)+", "+timeLabel(e)+(e.location?" · "+e.location:"");
-  try{if(window.Notification&&Notification.permission==="granted"&&navigator.serviceWorker){navigator.serviceWorker.ready.then(function(r){r.showNotification(e.title||e.type,{body:body,icon:"/icons/icon-192.png",badge:"/icons/icon-192.png",tag:id})}).catch(function(){})}}catch(_){}
+  try{if(window.Notification&&Notification.permission==="granted"&&navigator.serviceWorker){navigator.serviceWorker.ready.then(function(r){r.showNotification(e.title||e.type,{body:body,icon:"/icons/icon-192.png",badge:"/icons/icon-192.png",tag:"ev-"+id})}).catch(function(){})}}catch(_){}
   A.offerTap("Reminder: "+(e.title||e.type)+" · "+timeLabel(e),"Open",function(){window.SouthlineViews.go("cal");selDay=e.date;var d=parseDay(e.date);month=new Date(d.getFullYear(),d.getMonth(),1);render();openEditor(id)});
 }
 setInterval(checkReminders,30000);

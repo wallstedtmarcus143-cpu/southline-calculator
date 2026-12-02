@@ -501,3 +501,9 @@ body{min-height:100dvh}
   body[data-view=flip] .who .lbl{display:none}
   .mark .brand{font-size:1.25rem;overflow:hidden;text-overflow:ellipsis}
 }
+.subc .flbl{display:block;margin:.2rem 0 .45rem}
+.subc .tip+.evacts{margin-top:.7rem}
+.subc .subs{flex-wrap:wrap;gap:.5rem}
+.subc .tip.warn{color:var(--gold-hi);background:rgba(198,162,107,.1);border:1px solid rgba(198,162,107,.35);border-radius:var(--r-md);padding:.6rem .8rem;margin:0 0 .9rem}
+.okdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:.5rem;box-shadow:0 0 0 4px rgba(127,209,168,.15);vertical-align:middle}
+.subc .btn svg{width:15px;height:15px}
