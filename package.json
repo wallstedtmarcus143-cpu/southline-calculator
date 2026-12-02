@@ -1,0 +1,7 @@
+{
+  "name": "southline-deal-calculator",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Southline Capital deal calculator, installable web app",
+  "engines": { "node": ">=18" }
+}

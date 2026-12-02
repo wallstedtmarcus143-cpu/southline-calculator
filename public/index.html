@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Southline Deal Calculator</title>
+<meta name="description" content="Southline Capital deal calculator">
+<meta name="theme-color" content="#010C18">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Southline">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Sora:wght@300;400;500;600&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="/styles.css">
+<script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event("southline:bip"))});</script>
+</head>
+<body>
+
+<div class="aura" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E6C4"/><stop offset=".5" stop-color="#E8CF9C"/><stop offset="1" stop-color="#B8925A"/></linearGradient></defs></svg>
+
+<header class="mast wrap">
+  <div class="bar glass">
+    <div class="mark">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="#C6A26B" stroke-width="1.2"/><path d="M3 17.5c4-2.6 8-2.6 12 0s8 2.6 12 0" fill="none" stroke="#F1EEE8" stroke-width="1.2"/><path d="M5 21.5c3.4-2 6.7-2 10 0s6.6 2 10 0" fill="none" stroke="#A9BDC8" stroke-width="1"/></svg>
+      <span class="brand">Southline Capital</span><span class="tag"><span class="live" aria-hidden="true"></span>Deal calculator</span>
+    </div>
+    <div class="who" id="who" aria-label="Who is using the app"></div>
+    <button class="btn btn-gold" id="newBtn" type="button"><span class="plus" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 1.5v9M1.5 6h9"/></svg></span>New project</button>
+  </div>
+  <div class="tiles" aria-label="Portfolio totals">
+    <div class="tile glass"><span class="lbl" id="sScope">Projects</span><b id="sCount">0</b></div>
+    <div class="tile glass"><span class="lbl">Total invested</span><b id="sInv">€0</b></div>
+    <div class="tile glass hl"><span class="lbl">Profit before tax</span><b id="sProfit">€0</b></div>
+    <div class="tile glass hl"><span class="lbl">Portfolio ROI</span><b id="sRoi">–</b><span class="meter"><i id="sRoiBar"></i></span></div>
+  </div>
+  <div class="welcome glass" id="welcome" hidden><div><b>Which of you is this?</b><p>Pick your name once. New projects show who added them, on every device you sign in on.</p></div><div class="opts" id="welcomeOpts"></div></div>
+  <div class="ports"><div class="ptabs glass" id="ports" role="group" aria-label="Portfolios"></div><div class="pacts" id="pacts"></div></div>
+  <p class="notice" id="offline" hidden>This copy is not connected to its database yet, so changes and photos are not kept. Add the Supabase details to <code>config.js</code>.</p>
+</header>
+
+<div class="wrap">
+  <div class="app">
+    <aside class="rail" aria-label="Projects">
+      <div class="rail-h"><h2>Projects</h2><select class="seg" id="ownerF" aria-label="Show projects added by"><option value="all">Everyone</option><option>Marcus</option><option>Emma</option><option>Yannick</option></select></div>
+      <div id="list" class="list"><p class="empty glass">Loading projects…</p></div>
+    </aside>
+    <main class="sheet" id="sheet"></main>
+  </div>
+</div>
+
+
+<div class="gate" id="gate" hidden data-mode="login">
+  <div class="aura" aria-hidden="true"></div>
+  <form class="gcard glass" id="gForm" novalidate>
+    <div class="mk"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="#C6A26B" stroke-width="1.2"/><path d="M3 17.5c4-2.6 8-2.6 12 0s8 2.6 12 0" fill="none" stroke="#F1EEE8" stroke-width="1.2"/><path d="M5 21.5c3.4-2 6.7-2 10 0s6.6 2 10 0" fill="none" stroke="#A9BDC8" stroke-width="1"/></svg><span>Southline Capital</span></div>
+    <div style="display:grid;gap:.4rem"><h1 id="gTitle">Sign in</h1><p id="gSub">For Marcus, Emma and Yannick only.</p></div>
+    <p class="gerr" id="gErr" role="alert" hidden></p>
+    <label id="gEmailRow">Email<input id="gEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
+    <label id="gPwRow">Password<input id="gPw" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-gold" id="gGo" type="submit">Sign in</button>
+    <button class="linkbtn" id="gAlt" type="button">Forgot password?</button>
+  </form>
+</div>
+
+<div class="modal" id="iosInstall" hidden>
+  <div class="gcard" role="dialog" aria-modal="true" aria-labelledby="iosT">
+    <div class="mk"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="#C6A26B" stroke-width="1.2"/><path d="M3 17.5c4-2.6 8-2.6 12 0s8 2.6 12 0" fill="none" stroke="#F1EEE8" stroke-width="1.2"/><path d="M5 21.5c3.4-2 6.7-2 10 0s6.6 2 10 0" fill="none" stroke="#A9BDC8" stroke-width="1"/></svg><span id="iosT">Add Southline to your Home Screen</span></div>
+    <ol class="steps">
+      <li>Tap the Share button <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> in Safari's toolbar.</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. Southline opens full screen from its own icon.</li>
+    </ol>
+    <button class="btn btn-ghost" type="button" data-close-ios>Got it</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="tapbar" id="tapbar" role="status"></div>
+
+<script src="/config.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script src="/backend.js"></script>
+<script src="/app.js"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>
+</body>
+</html>
