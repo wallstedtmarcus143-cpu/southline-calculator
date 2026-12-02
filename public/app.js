@@ -26,11 +26,11 @@ var DEFAULTS={name:"New project",location:"",status:"Evaluating",portfolioId:"",
 /* Marbella / Andalucía cost norms (checked December 2026). Every figure stays editable in the sheet.
    Lawyer: usually 1% of the price + 21% VAT. Notary and registry follow official scales that grow
    slowly with the price (about 0.1–0.2% each at villa prices). Works: architect project and site
-   direction 6–10% and technical architect (aparejador) 3–5% of the builder's base cost (PEM), both
+   direction 6–10% and technical architect (aparejador, not included at Marcus's request) 3–5% of the builder's base cost (PEM), both
    + VAT; ICIO building tax up to 4% of PEM; licence fee about 0.5%. PEM is the builder's price
    without 21% VAT and the usual 19% overheads and margin. */
 var COSTS={vat:21,lawyerPct:1,lawyerMin:1500,notaryBase:600,notaryPct:.05,registryBase:400,registryPct:.05,admin:400,survey:1500,
-  archPct:8,techPct:3,icioPct:4,licencePct:.5,pemFactor:1.21*1.19,holdPctYear:.8,sellPct:6.5,worksM2:1500,renPctOfPrice:35};
+  archPct:8,techPct:0,icioPct:4,licencePct:.5,pemFactor:1.21*1.19,holdPctYear:.8,sellPct:6.5,worksM2:1500,renPctOfPrice:35};
 function r100(n){return Math.round(n/100)*100}
 function legalParts(price){
   var v=1+COSTS.vat/100;if(!(price>0))return {lawyer:0,notary:0,registry:0,admin:0,total:0};
@@ -49,7 +49,7 @@ var AUTO={
  renovation:{val:function(p){var a=num(p.sizeM2);return a>0?r100(a*(num(p.worksM2)||COSTS.worksM2)):r100(num(p.purchasePrice)*COSTS.renPctOfPrice/100)},
    short:function(p){return num(p.sizeM2)>0?"area × cost per m²":"35% of price until you add the area"}},
  professional:{val:function(p){return r100(num(p.renovation)*profRate())},short:"architects, ICIO 4%, licence",
-   hint:function(p){var w=num(p.renovation),x=profParts(w);return w?"Architect and aparejador "+k0(x.arch)+" · ICIO "+k0(x.icio)+" · licence "+k0(x.licence)+", VAT incl. About 12.4% of the works":"Architect and aparejador, ICIO and licence: about 12.4% of the works"}},
+   hint:function(p){var w=num(p.renovation),x=profParts(w);return w?"Architect "+k0(x.arch)+" · ICIO "+k0(x.icio)+" · licence "+k0(x.licence)+", VAT incl. About 9.8% of the works":"Architect, ICIO and licence: about 9.8% of the works"}},
  holding:{val:function(p){var m=num(p.months)||12;return r100(num(p.purchasePrice)*COSTS.holdPctYear/100*m/12)},short:"0.8% of price a year",
    hint:function(p){return "IBI, rubbish tax, insurance, utilities, pool and garden over "+(num(p.months)||12)+" months. Add loan interest if you borrow"}}
 };
