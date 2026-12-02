@@ -648,15 +648,15 @@ function offline(){
 function same(a,b){var x=Object.assign({},a),y=Object.assign({},b);delete x.updatedAt;delete y.updatedAt;return JSON.stringify(x)===JSON.stringify(y)}
 
 /* ---------- sign in ---------- */
-var recovering=/type=recovery/.test(location.hash);
+var recovering=!!B&&(B.linkType==="recovery"||B.linkType==="invite"), inviting=!!B&&B.linkType==="invite";
 function gate(mode,msg){
   var g=$("gate");g.hidden=false;g.setAttribute("data-mode",mode);
   var e=$("gErr");e.textContent=msg||"";e.hidden=!msg;
-  $("gTitle").textContent=mode==="recover"?"Choose a new password":mode==="forgot"?"Reset your password":"Sign in";
-  $("gSub").textContent=mode==="recover"?"Pick a password you'll remember. You'll use it on every device.":mode==="forgot"?"Enter your email and we'll send you a link to set a new password.":"For Marcus, Emma and Yannick only.";
+  $("gTitle").textContent=mode==="recover"?(inviting?"Welcome to Southline":"Choose a new password"):mode==="forgot"?"Reset your password":"Sign in";
+  $("gSub").textContent=mode==="recover"?(inviting?"Choose a password. You'll use it with your email to sign in on every device.":"Pick a password you'll remember. You'll use it on every device."):mode==="forgot"?"Enter your email and we'll send you a link to set a new password.":"For Marcus, Emma and Yannick only.";
   $("gEmailRow").hidden=mode==="recover";$("gPwRow").hidden=mode==="forgot";
   $("gPw").setAttribute("autocomplete",mode==="recover"?"new-password":"current-password");
-  $("gGo").textContent=mode==="recover"?"Save password":mode==="forgot"?"Send reset link":"Sign in";
+  $("gGo").textContent=mode==="recover"?(inviting?"Save password and open the app":"Save password"):mode==="forgot"?"Send reset link":"Sign in";
   $("gAlt").textContent=mode==="forgot"?"Back to sign in":"Forgot password?";$("gAlt").hidden=mode==="recover";
 }
 function friendly(e){var m=String(e&&e.message||e||"");
@@ -671,7 +671,7 @@ $("gForm").addEventListener("submit",function(ev){
   btn.disabled=true;var done=function(){btn.disabled=false};
   if(mode==="forgot"){B.resetPassword(em).then(function(){done();gate("login","Check your email for the reset link. Open it, set a new password, then sign in here.")}).catch(function(e){done();gate("forgot",friendly(e))});return}
   if(mode==="recover"){if(pw.length<8){done();gate("recover","The password needs at least 8 characters.");return}
-    B.newPassword(pw).then(function(){done();recovering=false;history.replaceState(null,"",location.pathname);$("gate").hidden=true;boot()}).catch(function(e){done();gate("recover",friendly(e))});return}
+    B.newPassword(pw).then(function(){done();recovering=false;inviting=false;history.replaceState(null,"",location.pathname);$("gate").hidden=true;boot()}).catch(function(e){done();gate("recover",friendly(e))});return}
   B.signIn(em,pw).then(function(){done();$("gPw").value="";$("gate").hidden=true;boot()}).catch(function(e){done();gate("login",friendly(e))});
 });
 

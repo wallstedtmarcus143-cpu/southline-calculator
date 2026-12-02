@@ -4,6 +4,8 @@
 (function(){
 "use strict";
 var CFG=window.SOUTHLINE_CONFIG||{};
+/* read the link type before Supabase tidies the address bar: invite and recovery links lead to "choose a password" */
+var linkType=(String(location.hash+location.search).match(/[#&?]type=(invite|recovery|signup|magiclink)/)||[])[1]||"";
 var configured=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&!/YOUR_/.test(CFG.supabaseUrl+CFG.supabaseAnonKey));
 var sb=configured?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"southline.auth"}}):null;
 var BUCKET="photos";
@@ -130,7 +132,7 @@ var downloads={
 var currentUser=null;
 function displayName(u){return u&&u.user_metadata&&u.user_metadata.name||""}
 window.SouthlineBackend={
-  configured:configured, client:sb, db:db, assets:assets, downloads:downloads, photoUrl:photoUrl,
+  configured:configured, linkType:linkType, client:sb, db:db, assets:assets, downloads:downloads, photoUrl:photoUrl,
   user:function(){return currentUser},
   name:function(){return displayName(currentUser)},
   setName:function(n){return sb.auth.updateUser({data:{name:n}}).then(function(r){if(r.error)throw r.error;currentUser=r.data.user;return n})},
