@@ -112,6 +112,7 @@ function renderList(){
   var proi=invS>0?pr/invS:NaN;
   tween($("sRoi"),"sRoi",proi,function(v){return pct(v)});
   $("sRoiBar").style.width=(isFinite(proi)?Math.min(100,Math.max(0,proi)/.5*100):0)+"%";
+  try{dispatchEvent(new Event("southline:data"))}catch(_){}
 }
 $("list").addEventListener("click",function(e){
   var b=e.target.closest(".pcard"); if(!b)return;
@@ -635,7 +636,14 @@ addEventListener("appinstalled",function(){var b=$("instBtn");if(b)b.remove()});
 document.addEventListener("click",function(e){if(e.target.closest("[data-close-ios]"))$("iosInstall").hidden=true});
 
 /* a tap-to-continue bar, used when the phone needs a fresh tap to open the share sheet */
-window.SouthlineApp={offerTap:function(title,label,fn){
+window.SouthlineApp={
+  stats:function(){var inv=0,pr=0,invS=0,n=0;order.forEach(function(id){var r=calc(projects[id]);n++;if(r.invest>0){inv+=r.invest;if(r.sale>0){pr+=r.profit;invS+=r.invest}}});return {count:n,invested:inv,profit:pr,roi:invS>0?pr/invS:NaN,loaded:loaded}},
+  recent:function(k){return order.slice().sort(function(a,b){return (projects[b].updatedAt||projects[b].createdAt||0)-(projects[a].updatedAt||projects[a].createdAt||0)}).slice(0,k||3).map(function(id){var p=projects[id],r=calc(p);return {id:id,name:p.name||"Untitled",location:p.location||"",status:p.example?"Example":(p.status||"Evaluating"),photo:p.photos&&p.photos[0]?photoUrl(p.photos[0]):"",profit:r.sale>0?r.profit:NaN,roi:r.sale>0?r.roi:NaN}})},
+  open:function(id){if(projects[id]){if(curPort!=="all"&&projects[id].portfolioId!==curPort){curPort="all";lsSet("sl.port","all")}if(ownerF!=="all"){ownerF="all";$("ownerF").value="all"}select(id)}},
+  createFrom:function(vals){createProject();var p=projects[sel];if(!p)return;Object.keys(vals).forEach(function(k){if(k!=="manual")p[k]=vals[k]});p.manual=Object.assign({},p.manual,vals.manual||{});applyAuto(p);renderList();renderSheet();queueSave(sel,true)},
+  taxPct:function(){return taxPct},
+  money:money,compact:compact,pct:pct,num:num,esc:esc,
+  offerTap:function(title,label,fn){
   var bar=$("tapbar");bar.innerHTML='<span>'+esc(title)+'</span><button type="button" class="btn btn-gold btn-sm">'+esc(label)+'</button>';bar.classList.add("on");
   bar.querySelector("button").onclick=function(){bar.classList.remove("on");fn()};
   setTimeout(function(){bar.classList.remove("on")},20000);
