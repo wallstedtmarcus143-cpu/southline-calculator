@@ -1,0 +1,1362 @@
+<title>Southline Capital</title>
+<meta property="og:title" content="Southline Capital · Private real estate on the Costa del Sol">
+<meta property="og:description" content="We find, renovate and manage homes in Marbella for private investors. Every cost priced upfront, title in your name, and we get paid last.">
+<meta property="og:type" content="website">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Southline Capital acquires, improves and manages residential property on the Costa del Sol for private investors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one committed palette, deep Atlantic navy flowing into warm limestone, tied together by champagne gold. Sections blend through gradient seams instead of hard cuts. */
+:root{
+  --navy-900:#021529;
+  --navy:#03203D;          /* brand navy */
+  --navy-700:#0C3358;
+  --sea:#3E6B86;
+  --mist:#A9BDC8;
+  --sand:#EFEAE2;          /* limestone */
+  --sand-2:#E4DCCF;
+  --paper:#F8F5F0;
+  --gold:#C6A26B;          /* champagne gold, the single accent */
+  --gold-hi:#E8CF9C;
+  --ink:#0B1B2B;
+  --muted:#5D6873;
+  --line:#D8CFC1;
+  --on-navy:#F1EEE8; --on-navy-muted:#A7B6C2; --line-navy:rgba(241,238,232,.14);
+  --ph-bg:#FBF1DA; --ph-line:#C99A3A; --ph-ink:#7A5410;
+  --f-display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --f-body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--sand);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--navy-900)}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;letter-spacing:-.012em;line-height:1.02;text-wrap:balance;margin:0}
+h2{font-size:clamp(2.4rem,5vw,4rem)}
+h3{font-size:1.8rem}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:.8rem}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+.lede{font-size:1.15rem;color:var(--muted);max-width:58ch}
+em.g{font-style:italic;background:linear-gradient(100deg,var(--gold) 0%,var(--gold-hi) 45%,var(--gold) 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ===== Buttons ===== */
+.btn{--bx:0px;--by:0px;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:.9rem;font:600 .95rem/1 var(--f-body);letter-spacing:.01em;padding:.55rem .6rem .55rem 1.5rem;min-height:56px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;overflow:hidden;transform:translate(var(--bx),var(--by));transition:transform .35s var(--ease),box-shadow .35s var(--ease),color .35s}
+.btn .ic{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;flex:none;transition:transform .45s var(--ease),background .35s}
+.btn .ic svg{width:16px;height:16px;transition:transform .45s var(--ease)}
+.btn:hover .ic{transform:rotate(-45deg)}
+/* gold: shine sweep + glow */
+.btn-gold{background:linear-gradient(135deg,#D8B983,#B8925A);color:var(--navy-900);box-shadow:0 10px 30px -12px rgba(198,162,107,.8),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-gold .ic{background:var(--navy-900);color:var(--gold-hi)}
+.btn-gold::after{content:"";position:absolute;inset:-50% auto -50% -60%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);z-index:-1;animation:sweep 4.5s var(--ease) infinite}
+.btn-gold:hover{box-shadow:0 18px 50px -14px rgba(198,162,107,.95),inset 0 1px 0 rgba(255,255,255,.5)}
+@keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
+/* glass: animated conic border */
+.btn-glass{background:rgba(241,238,232,.06);color:var(--on-navy);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding-right:1.6rem}
+.btn-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang,0deg),rgba(241,238,232,.15),var(--gold-hi),rgba(241,238,232,.15) 40%,rgba(241,238,232,.15));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;z-index:-1}
+.btn-glass:hover{background:rgba(241,238,232,.12)}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}
+/* ink: fill wipe */
+.btn-ink{background:var(--navy);color:var(--on-navy)}
+.btn-ink::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#D8B983,#B8925A);transform:translateY(101%);transition:transform .5s var(--ease);z-index:-1;border-radius:inherit}
+.btn-ink .ic{background:var(--gold);color:var(--navy-900)}
+.btn-ink:hover{color:var(--navy-900)}
+.btn-ink:hover::before{transform:translateY(0)}
+.btn-ink:hover .ic{background:var(--navy-900);color:var(--gold-hi)}
+.btn:active{transform:translate(var(--bx),var(--by)) scale(.97)}
+.btn-sm{min-height:46px;padding:.4rem .45rem .4rem 1.2rem;font-size:.85rem}
+.btn-sm .ic{width:34px;height:34px}
+
+/* placeholders */
+.ph{background:var(--ph-bg);color:var(--ph-ink);border:1px dashed var(--ph-line);border-radius:3px;padding:.05em .35em;font-style:normal}
+
+/* ===== Header ===== */
+header.site{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:0;right:0;z-index:50;color:var(--on-navy);pointer-events:none}
+header.site .wrap{position:relative;pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;height:68px;max-width:1160px;margin:0 auto;width:calc(100% - 2*max(16px,env(safe-area-inset-left,0px)));padding-left:1.4rem;padding-right:.5rem;border-radius:999px;background:rgba(6,30,56,.38);border:1px solid rgba(241,238,232,.12);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -24px rgba(0,0,0,.6);transition:background .4s,height .4s,box-shadow .4s}
+header.site.scrolled .wrap{height:60px;background:rgba(2,21,41,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 50px -20px rgba(0,0,0,.7)}
+.mark{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.mark span{font-family:var(--f-display);font-size:1.5rem}
+nav.main{display:flex;gap:2rem;font-size:.9rem}
+nav.main a{position:relative;text-decoration:none;color:var(--on-navy-muted);transition:color .3s;padding:.3rem 0}
+nav.main a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+nav.main a:hover{color:var(--on-navy)}
+nav.main a:hover::after{transform:scaleX(1);transform-origin:left}
+@media (max-width:920px){nav.main{display:none}}
+@media (max-width:560px){header .btn{display:none}}
+.progress{position:absolute;left:28px;right:28px;width:auto;bottom:-1px;height:1px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--gold-hi));transform-origin:left;transform:scaleX(var(--p,0))}
+
+/* ===== Hero ===== */
+.hero{position:relative;min-height:min(100svh,940px);display:flex;flex-direction:column;justify-content:flex-end;background:var(--navy-900);color:var(--on-navy);overflow:hidden}
+.hero .media{position:absolute;inset:0;background:radial-gradient(120% 80% at 75% 30%,#1B4A6E 0%,#0A2C4C 40%,var(--navy-900) 80%)}
+.hero .media video,.hero .media img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.16) translate(-1.5%,-1%)}}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.75}
+.aurora{position:absolute;inset:-20%;filter:blur(70px);opacity:.75;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:48%;top:8%;background:radial-gradient(circle,rgba(62,107,134,.9),transparent 65%);animation:orb1 18s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:34vw;height:34vw;left:66%;top:36%;background:radial-gradient(circle,rgba(198,162,107,.55),transparent 65%);animation:orb2 22s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:40vw;height:40vw;left:20%;top:50%;background:radial-gradient(circle,rgba(12,51,88,.95),transparent 65%);animation:orb1 26s ease-in-out infinite alternate-reverse}
+@keyframes orb1{to{transform:translate(-12%,10%) scale(1.15)}}
+@keyframes orb2{to{transform:translate(10%,-14%) scale(.9)}}
+.grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(241,238,232,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(241,238,232,.045) 1px,transparent 1px);background-size:72px 72px;-webkit-mask:radial-gradient(80% 70% at 70% 40%,#000 0%,transparent 75%);mask:radial-gradient(80% 70% at 70% 40%,#000 0%,transparent 75%)}
+.hero .shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(2,21,41,.55) 0%,rgba(2,21,41,0) 28%),
+  linear-gradient(90deg,rgba(2,21,41,.88) 0%,rgba(2,21,41,.5) 50%,rgba(2,21,41,.1) 100%),
+  linear-gradient(0deg,rgba(2,21,41,1) 0%,rgba(2,21,41,0) 45%)}
+.hero .wrap{position:relative;z-index:2;padding-block:9rem 3rem;width:100%}
+.hero .eyebrow{color:var(--gold-hi)}
+.hero h1{font-size:clamp(3.4rem,9vw,7.8rem);margin:1.5rem 0 1.8rem;max-width:11ch}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.hero h1 .w>span{display:inline-block;animation:rise 1.1s var(--ease) both;animation-delay:calc(var(--i)*90ms + 150ms)}
+@keyframes rise{from{transform:translateY(105%)}}
+.fade-up{animation:fadeup 1s var(--ease) both;animation-delay:var(--d,.8s)}
+@keyframes fadeup{from{opacity:0;transform:translateY(18px)}}
+.hero .lede{color:var(--on-navy-muted);font-size:clamp(1.05rem,1.6vw,1.25rem);max-width:50ch}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2.5rem}
+.hero-foot{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-top:4rem;flex-wrap:wrap}
+.coords{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;color:var(--mist);display:flex;gap:2rem;flex-wrap:wrap}
+.scroll-cue{display:flex;align-items:center;gap:.8rem;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);text-decoration:none}
+.scroll-cue i{width:1px;height:46px;background:linear-gradient(var(--gold),transparent);position:relative;overflow:hidden}
+.scroll-cue i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--gold-hi);animation:cue 2.2s var(--ease) infinite}
+@keyframes cue{to{top:110%}}
+
+/* marquee */
+.marquee{background:var(--navy-900);color:var(--on-navy-muted);border-top:1px solid var(--line-navy);overflow:hidden;white-space:nowrap;padding-block:1.1rem}
+.marquee .track{display:inline-flex;gap:3rem;animation:mq 40s linear infinite;font-family:var(--f-display);font-size:1.6rem;font-style:italic}
+.marquee .track span::after{content:"✦";font-style:normal;font-size:.7rem;color:var(--gold);margin-left:3rem;vertical-align:middle}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* pillars: navy → sand seam */
+.pillars{background:linear-gradient(180deg,var(--navy-900) 0%,var(--navy) 55%,var(--sand) 55%)}
+.pillars .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;padding-top:3rem}
+.pill{background:linear-gradient(180deg,#FFFFFF,var(--paper));border:1px solid var(--line);border-radius:26px;padding:2rem;display:grid;gap:.7rem;box-shadow:0 30px 60px -40px rgba(2,21,41,.45);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.pill:hover{transform:translateY(-6px);box-shadow:0 40px 70px -40px rgba(2,21,41,.6)}
+.pill .n{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.16em;color:var(--gold)}
+.pill b{font-family:var(--f-display);font-weight:400;font-size:1.7rem;line-height:1.1}
+.pill span{color:var(--muted);font-size:.95rem}
+@media (max-width:820px){.pillars .grid{grid-template-columns:1fr}.pillars{background:linear-gradient(180deg,var(--navy-900) 0%,var(--navy) 22%,var(--sand) 22%)}}
+
+section{padding-block:clamp(5rem,10vw,8rem)}
+.sec-head{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:1.5rem 4rem;align-items:end;margin-bottom:3.5rem}
+.sec-head h2{margin-top:1.2rem}
+@media (max-width:860px){.sec-head{grid-template-columns:1fr}}
+
+/* thesis with image */
+.thesis .grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4rem;align-items:center}
+.thesis p.big{font-family:var(--f-display);font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.15;text-wrap:balance}
+.thesis .lede{margin-top:2rem}
+@media (max-width:860px){.thesis .grid{grid-template-columns:1fr;gap:2.5rem}}
+
+/* photo frames */
+.frame{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(160deg,var(--sea),var(--navy-700) 60%,var(--navy-900));aspect-ratio:4/5;max-width:100%}
+.frame.wide{aspect-ratio:16/10}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
+.frame:hover img{transform:scale(1.03)}
+.frame figcaption{position:absolute;left:1rem;bottom:1rem;right:1rem;display:flex;justify-content:space-between;gap:1rem;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--on-navy);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.frame::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);pointer-events:none}
+.frame.empty::before{content:"Photo";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist)}
+
+/* approach */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;counter-reset:s}
+.step{position:relative;background:linear-gradient(180deg,#FFFFFF,var(--paper));border:1px solid var(--line);border-radius:26px;padding:2.2rem 2rem;display:flex;flex-direction:column;gap:1rem;overflow:hidden;transition:transform .5s var(--ease),border-color .5s}
+.step::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(198,162,107,.16),transparent 60%);opacity:0;transition:opacity .4s}
+.step:hover{transform:translateY(-4px);border-color:var(--gold)}
+.step:hover::before{opacity:1}
+.step .n{font-family:var(--f-display);font-size:4.5rem;line-height:.8;color:transparent;-webkit-text-stroke:1px var(--gold)}
+.step ul{margin:.2rem 0 0;padding:0;list-style:none;display:grid;gap:.5rem;font-size:.95rem;color:var(--muted)}
+.step li{padding-left:1.2rem;position:relative}
+.step li::before{content:"";position:absolute;left:0;top:.72em;width:.55rem;height:1px;background:var(--gold)}
+.step p{position:relative}
+@media (max-width:900px){.steps{grid-template-columns:1fr}}
+
+/* strategies: navy band with gradient seams */
+.strategies{background:linear-gradient(180deg,var(--sand) 0%,var(--navy) 9%,var(--navy-900) 91%,var(--sand) 100%);color:var(--on-navy);padding-block:clamp(7rem,13vw,10rem)}
+.strategies .lede{color:var(--on-navy-muted)}
+.strat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.strat{position:relative;border-radius:30px;overflow:hidden;background:rgba(241,238,232,.04);border:1px solid var(--line-navy);display:flex;flex-direction:column;transition:transform .6s var(--ease),border-color .5s}
+.strat:hover{transform:translateY(-6px);border-color:rgba(198,162,107,.55)}
+.strat .frame{border-radius:0;aspect-ratio:16/9}
+.strat .frame img{transition:transform 1.2s var(--ease)}
+.strat:hover .frame img{transform:scale(1.06)}
+.strat .body{padding:clamp(1.6rem,3vw,2.4rem);display:flex;flex-direction:column;gap:1.2rem;flex:1}
+.strat .tag{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-hi)}
+.strat h3{font-size:clamp(2.1rem,3.4vw,2.8rem)}
+.strat p{color:var(--on-navy-muted)}
+.strat dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.7rem 1.5rem;margin:0;padding-top:1.2rem;border-top:1px solid var(--line-navy);font-size:.93rem}
+.strat dt{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mist);padding-top:.25em}
+.strat dd{margin:0}
+.strat .btn{align-self:flex-start;margin-top:auto}
+@media (max-width:860px){.strat-grid{grid-template-columns:1fr}}
+
+/* gallery strip */
+.gallery{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:1.2rem;margin-top:5rem;align-items:end}
+.gallery .frame:nth-child(1){aspect-ratio:4/3}
+.gallery .frame:nth-child(2){aspect-ratio:3/4}
+.gallery .frame:nth-child(3){aspect-ratio:1/1}
+@media (max-width:760px){.gallery{grid-template-columns:1fr 1fr}.gallery .frame:nth-child(1){grid-column:1/-1}}
+
+/* numbers */
+.tabs{display:inline-flex;gap:.3rem;padding:.35rem;border-radius:999px;background:var(--sand-2);margin-bottom:2.5rem;max-width:100%;overflow-x:auto;position:relative}
+.tab{position:relative;z-index:1;font:500 .92rem var(--f-body);background:none;border:0;color:var(--muted);padding:.85rem 1.3rem;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .3s}
+.tab[aria-selected="true"]{color:var(--on-navy)}
+.tabs .pill-bg{position:absolute;top:.35rem;bottom:.35rem;border-radius:999px;background:var(--navy);transition:left .5s var(--ease),width .5s var(--ease)}
+.memo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:3rem;align-items:start}
+.memo:not([hidden]){animation:fadeup .6s var(--ease) both;--d:0s}
+@media (max-width:960px){.memo{grid-template-columns:1fr}}
+.ledger{background:linear-gradient(180deg,#FFFFFF,var(--paper));border:1px solid var(--line);border-radius:28px;box-shadow:0 30px 60px -45px rgba(2,21,41,.35);padding:clamp(1.3rem,3vw,2.4rem)}
+.ledger h4{font:500 .74rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:1rem}
+td{padding:.75rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr{transition:background .25s}
+tbody tr:hover,table tr:hover{background:rgba(198,162,107,.08)}
+td.v{font-family:var(--f-mono);font-size:.98rem;font-weight:500;text-align:right;white-space:nowrap;padding-left:1.5rem;font-variant-numeric:tabular-nums}
+td:first-child{border-radius:10px 0 0 10px}td:last-child{border-radius:0 10px 10px 0}
+td small{display:block;color:var(--muted);font-size:.8rem}
+tr.total td{border-bottom:0;border-top:1px solid var(--ink);font-weight:600;padding-top:.9rem}
+tr.total td.v{color:#9A7538;font-size:1.05rem}
+tr.sub td{color:var(--muted)}
+.side{display:grid;gap:1.4rem}
+.kpi{background:linear-gradient(150deg,var(--navy-700),var(--navy-900));border:1px solid rgba(241,238,232,.08);color:var(--on-navy);border-radius:26px;padding:1.6rem 1.7rem;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-30%;top:-60%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(198,162,107,.28),transparent 65%)}
+.kpi .k{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.kpi .val{font-family:var(--f-display);font-size:3.2rem;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--gold-hi)}
+.kpi p{font-size:.9rem;color:var(--on-navy-muted);position:relative}
+.note{font-size:.86rem;color:var(--muted);border-left:2px solid var(--gold);padding-left:1rem}
+.note a{color:var(--ink)}
+.illus{display:inline-block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:.4em .9em;color:var(--muted);margin-bottom:1.2rem}
+
+
+/* composition bar */
+.comp{margin:0 0 2rem;display:grid;gap:.9rem}
+.comp .bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--sand-2);gap:2px}
+.comp .bar span{display:block;height:100%;transform-origin:left;animation:grow 1.2s var(--ease) both}
+.comp .bar span:nth-child(2){animation-delay:.08s}.comp .bar span:nth-child(3){animation-delay:.16s}.comp .bar span:nth-child(4){animation-delay:.24s}.comp .bar span:nth-child(5){animation-delay:.32s}.comp .bar span:nth-child(6){animation-delay:.4s}
+@keyframes grow{from{transform:scaleX(0)}}
+.comp ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;font-size:.82rem;color:var(--muted)}
+.comp li{display:flex;align-items:center;gap:.45rem}
+.comp li i{width:10px;height:10px;border-radius:3px;flex:none}
+.comp li b{font-family:var(--f-mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.c1{background:var(--navy)}.c2{background:var(--sea)}.c3{background:var(--gold)}.c4{background:var(--mist)}.c5{background:#8C6A3A}.c6{background:#C9BBA6}
+/* firm */
+.proof{background:linear-gradient(180deg,var(--sand) 0%,var(--navy) 10%,var(--navy-900) 100%);color:var(--on-navy);padding-block:clamp(7rem,13vw,10rem) clamp(5rem,10vw,8rem)}
+.proof .lede{color:var(--on-navy-muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem;margin-bottom:4.5rem}
+.stats div{border-top:1px solid var(--line-navy);padding-top:1.4rem}
+.stats .val{font-family:var(--f-display);font-size:clamp(2.2rem,4vw,3.4rem);line-height:1}
+.stats .val .ph{font-size:.5em;vertical-align:middle;font-family:var(--f-mono)}
+.stats p{color:var(--on-navy-muted);font-size:.9rem;margin-top:.6rem}
+@media (max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}
+.person{display:grid;gap:.8rem}
+.portrait{aspect-ratio:4/5;max-width:100%;border-radius:20px;background:linear-gradient(160deg,#164064,#061a31);border:1px dashed rgba(201,154,58,.55);display:grid;place-items:center;color:var(--mist);font-family:var(--f-mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+.person b{font-family:var(--f-display);font-weight:400;font-size:1.5rem}
+.person span{font-size:.88rem;color:var(--on-navy-muted)}
+@media (max-width:860px){.team{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.team{grid-template-columns:1fr}}
+
+/* contact */
+.contact{position:relative;background:var(--navy-900);color:var(--on-navy);overflow:hidden}
+.contact .bg{position:absolute;inset:0;background:linear-gradient(160deg,var(--navy-700),var(--navy-900))}
+.contact .bg img{width:100%;height:100%;object-fit:cover;opacity:.35}
+.contact .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,21,41,.95) 0%,rgba(2,21,41,.75) 55%,rgba(2,21,41,.55) 100%)}
+.contact .grid{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4rem;align-items:start}
+@media (max-width:900px){.contact .grid{grid-template-columns:1fr;gap:2.5rem}}
+.contact h2{margin:1.2rem 0 1.4rem}
+.contact .lede{color:var(--on-navy-muted)}
+.email{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:2rem;padding:.6rem .6rem .6rem 1.3rem;border:1px solid var(--line-navy);border-radius:999px;background:rgba(241,238,232,.05)}
+.email code{font-family:var(--f-mono);font-size:.92rem;user-select:all;overflow-wrap:anywhere}
+.email button{margin-left:auto;font:500 .78rem var(--f-mono);letter-spacing:.08em;background:var(--gold);border:0;border-radius:999px;color:var(--navy-900);padding:.7rem 1.1rem;cursor:pointer;transition:background .3s}
+.email button:hover{background:var(--gold-hi)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;background:rgba(248,245,240,.97);color:var(--ink);border-radius:24px;padding:clamp(1.4rem,3vw,2.4rem);box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+form .full{grid-column:1/-1}
+label{display:grid;gap:.45rem;font-size:.72rem;font-family:var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+input,select,textarea{font:400 1rem var(--f-body);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;width:100%;min-width:0;transition:border-color .3s,box-shadow .3s}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(198,162,107,.2)}
+.consent{display:flex;gap:.7rem;align-items:flex-start;text-transform:none;letter-spacing:0;font-family:var(--f-body);font-size:.85rem}
+.consent input{width:auto;margin-top:.25rem;accent-color:var(--navy)}
+.formmsg{grid-column:1/-1;font-size:.9rem;color:var(--muted)}
+@media (max-width:560px){form{grid-template-columns:1fr}}
+
+/* footer */
+footer{background:var(--navy-900);color:var(--on-navy-muted);font-size:.85rem;padding-block:4.5rem 3rem;border-top:1px solid var(--line-navy)}
+footer .big{font-family:var(--f-display);font-size:clamp(3rem,11vw,9rem);line-height:.9;color:transparent;-webkit-text-stroke:1px rgba(198,162,107,.45);margin-bottom:3rem;white-space:nowrap;overflow:hidden}
+footer .top{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--line-navy)}
+footer .mark span{color:var(--on-navy)}
+footer h5{font:500 .7rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 1rem}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+footer a{text-decoration:none}footer a:hover{color:var(--on-navy)}
+footer .legal{padding-top:2rem;display:grid;gap:1rem;max-width:90ch;font-size:.78rem;line-height:1.65}
+footer .ph{background:#2A2212;color:#F0CF8E;border-color:#B88A35}
+@media (max-width:760px){footer .top{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ===== Projects / business cases ===== */
+.projects{padding-top:clamp(4rem,8vw,6rem)}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
+@media (max-width:900px){.feat{grid-template-columns:1fr}}
+.pcard{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#fff,var(--paper));border:1px solid var(--line);border-radius:30px;overflow:hidden;box-shadow:0 30px 60px -45px rgba(2,21,41,.45);transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .4s;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
+.pcard:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 40px 70px -40px rgba(2,21,41,.55)}
+.pcard .ph-img{position:relative;aspect-ratio:16/10;max-width:100%;overflow:hidden;background:linear-gradient(160deg,var(--sea),var(--navy-700) 60%,var(--navy-900))}
+.pcard .ph-img img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
+.pcard:hover .ph-img img{transform:scale(1.03)}
+.pcard .tags{position:absolute;left:1rem;top:1rem;right:1rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.tag-pill{font:500 .68rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;padding:.5em .9em;border-radius:999px;background:rgba(2,21,41,.62);color:var(--on-navy);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)}
+.verdict{font:600 .7rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:.5em .9em;border-radius:999px;display:inline-flex;align-items:center;gap:.45em;white-space:nowrap}
+.verdict::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.v-strong{background:#DCEFE3;color:#1F6B41}.v-solid{background:#F3E8CF;color:#8A6420}.v-thin{background:#F6DDD5;color:#9A3B22}.v-open{background:#E2E8EE;color:#34506A}
+.pcard .pc-body{padding:1.5rem 1.6rem 1.6rem;display:grid;gap:1rem;flex:1}
+.pcard h3{font-size:clamp(1.6rem,2.6vw,2.1rem)}
+.pcard .loc{font-size:.9rem;color:var(--muted);margin-top:.3rem}
+.facts{display:flex;flex-wrap:wrap;gap:.4rem}
+.facts span{font-size:.78rem;padding:.35em .75em;border-radius:999px;background:var(--sand-2);color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;border-radius:18px;background:var(--navy);color:var(--on-navy);padding:1rem .6rem}
+.metrics div{display:grid;gap:.2rem;padding:0 .5rem;border-left:1px solid var(--line-navy);min-width:0}
+.metrics div:first-child{border-left:0}
+.metrics small{font:500 .62rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist)}
+.metrics b{font-family:var(--f-mono);font-weight:500;font-size:clamp(.88rem,1.4vw,1.02rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metrics b.hi{color:var(--gold-hi)}
+.pcard .open{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.92rem;margin-top:auto}
+.pcard .open i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--navy-900);font-style:normal;transition:transform .45s var(--ease)}
+.pcard:hover .open i{transform:rotate(-45deg)}
+.feat .pcard .ph-img{aspect-ratio:16/9}
+.more-head{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin:4rem 0 1.5rem}
+.more-head h3{font-size:2rem}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;padding:.3rem;border-radius:999px;background:var(--sand-2)}
+.chip{font:500 .85rem var(--f-body);border:0;background:none;color:var(--muted);padding:.65rem 1.1rem;border-radius:999px;cursor:pointer;min-height:44px;transition:background .3s,color .3s}
+.chip[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.pgrid .pcard h3{font-size:1.5rem}
+.pgrid .metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.8rem}
+.pgrid .metrics div:nth-child(3){border-left:0}
+@media (max-width:1000px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pgrid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.8rem}.metrics div:nth-child(3){border-left:0}}
+
+/* case dialog */
+dialog#case{border:0;padding:0;max-width:min(1080px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 24px);border-radius:30px;background:var(--sand);color:var(--ink);box-shadow:0 60px 120px -30px rgba(0,0,0,.6);overflow:auto}
+dialog#case::backdrop{background:rgba(2,21,41,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+dialog#case[open]{animation:pop .45s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.case{position:relative}
+.case .x{position:sticky;top:14px;float:right;margin:14px 14px -58px 0;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(2,21,41,.7);color:#fff;font-size:1rem;cursor:pointer;backdrop-filter:blur(8px)}
+.case-hero{position:relative;min-height:240px;aspect-ratio:21/8;max-width:100%;background:linear-gradient(160deg,var(--sea),var(--navy-700) 60%,var(--navy-900));overflow:hidden}
+.case-hero img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.case-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,21,41,.92),rgba(2,21,41,0) 65%)}
+.case-hero .t{position:absolute;left:clamp(1.2rem,3vw,2.2rem);right:clamp(1.2rem,3vw,2.2rem);bottom:1.4rem;z-index:1;color:var(--on-navy);display:grid;gap:.5rem}
+.case-hero h3{font-size:clamp(2rem,4vw,3rem)}
+.case-body{padding:clamp(1.2rem,3vw,2.2rem);display:grid;gap:1.6rem}
+.case-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.6rem;align-items:start}
+@media (max-width:820px){.case-top{grid-template-columns:1fr}}
+.big-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.bm{background:linear-gradient(150deg,var(--navy-700),var(--navy-900));color:var(--on-navy);border-radius:22px;padding:1.1rem 1.2rem}
+.bm small{font:500 .64rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist)}
+.bm b{display:block;font-family:var(--f-display);font-weight:400;font-size:2rem;line-height:1.1;color:var(--gold-hi);font-variant-numeric:tabular-nums;margin-top:.2rem}
+.bm span{font-size:.8rem;color:var(--on-navy-muted)}
+.sliders{background:#fff;border:1px solid var(--line);border-radius:22px;padding:1.2rem 1.3rem;display:grid;gap:1.1rem}
+.sl{display:grid;gap:.45rem}
+.sl .row{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem}
+.sl .row b{font-family:var(--f-mono);font-weight:500;font-variant-numeric:tabular-nums}
+.sl input[type=range]{width:100%;accent-color:var(--gold);height:28px;padding:0;border:0;background:none;box-shadow:none}
+.sl .hint{font-size:.75rem;color:var(--muted)}
+.src{display:inline-block;font:500 .6rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:.2em .55em;border-radius:6px;background:var(--sand-2);color:var(--muted);margin-left:.4rem;vertical-align:middle}
+.src.est{background:#FBF1DA;color:#7A5410}.src.tgt{background:#E2E8EE;color:#34506A}.src.q{background:#DCEFE3;color:#1F6B41}
+.whatif{width:100%;border-collapse:collapse;font-size:.92rem}
+.whatif th{font:500 .66rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+.whatif th:first-child{text-align:left}
+.whatif td{padding:.6rem;border-bottom:1px solid var(--line)}
+.whatif td.v{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.neg{color:#9A3B22}.pos{color:#1F6B41}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.6rem}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.case h4{font:500 .74rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 .7rem}
+.case ul.pts{margin:0;padding:0;list-style:none;display:grid;gap:.55rem;font-size:.95rem}
+.case ul.pts li{padding-left:1.3rem;position:relative}
+.case ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:.6rem;height:.6rem;border-radius:50%;border:1.5px solid var(--gold)}
+.case ul.pts.risk li::before{border-color:#C0644A}
+.case-cta{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:var(--navy);color:var(--on-navy);border-radius:24px;padding:1.2rem 1.4rem}
+.case-cta p{color:var(--on-navy-muted);font-size:.9rem;max-width:52ch}
+
+.bm .verdict{white-space:normal;max-width:100%;line-height:1.3}
+.metrics.m6{grid-template-columns:repeat(3,1fr)!important}.metrics.m6 b{font-size:clamp(.95rem,2.6vw,1.15rem)}
+
+/* explore + opportunities view */
+.explore{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-top:2.2rem;padding:1.6rem 1.8rem;border-radius:24px;background:var(--sand-2,#E6DFD3);border:1px solid rgba(3,32,61,.08)}
+.explore p{margin:0;max-width:60ch;color:var(--ink-muted,#4A5A6A)}
+.explore p b{color:var(--navy-900,#03203D)}
+.btn-navy{background:var(--navy-900,#03203D);color:#fff}
+.btn-navy .ic{background:var(--gold,#C6A26B);color:var(--navy-900,#03203D)}
+body.sub main>*:not(.page):not(#contact):not(dialog):not(.mbar){display:none!important}
+.opp-page{padding-top:clamp(7rem,12vw,9rem)}
+.opp-page .back{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--navy-900,#03203D);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.ex-btn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:72px minmax(0,1fr);gap:.4rem 1rem;align-items:center;width:100%;padding:.9rem;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line-navy,rgba(255,255,255,.14));transition:background .3s,border-color .3s,transform .3s}
+.ex-btn:hover{background:rgba(255,255,255,.1);border-color:var(--gold,#C6A26B);transform:translateY(-2px)}
+.ex-btn:focus-visible{outline:2px solid var(--gold,#C6A26B);outline-offset:3px}
+.ex-btn img{width:72px;height:72px;border-radius:14px;object-fit:cover;grid-row:span 1}
+.ex-t{display:grid;gap:.1rem}.ex-t small{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi,#E2C48E)}
+.ex-t b{font-family:var(--f-display);font-weight:400;font-size:1.35rem;color:#fff}.ex-t em{font-style:normal;font-size:.85rem;color:var(--on-navy-muted,#AFC0D0)}
+.ex-n{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;padding-top:.7rem;border-top:1px solid var(--line-navy,rgba(255,255,255,.14));font-family:var(--f-mono);font-size:.92rem;color:#fff}
+.ex-n small{display:block;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mist,#8FA3B8);margin-bottom:.2rem}
+.ex-n .hi{color:var(--gold-hi,#E2C48E)}
+.ex-go{grid-column:1/-1;font-size:.85rem;color:var(--gold-hi,#E2C48E)}
+@media (max-width:520px){.ex-n{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.paid{padding-top:0}
+.paid-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.paid .pc{padding:1.8rem;border-radius:24px;background:var(--navy-900,#03203D);color:#fff;display:grid;gap:.7rem;align-content:start;box-shadow:0 20px 50px -30px rgba(3,32,61,.5)}
+.paid .pc .n{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;color:var(--gold-hi)}
+.paid .pc b{font-family:var(--f-display);font-weight:400;font-size:1.6rem;line-height:1.15}
+.paid .pc p{margin:0;color:var(--on-navy-muted,#AFC0D0);font-size:.95rem}
+@media (max-width:860px){.paid-grid{grid-template-columns:1fr}}
+.next{font-size:.88rem;color:var(--mist,#8FA3B8);margin:0}
+.mbar{display:none}
+@media (max-width:640px){.mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;justify-content:center;gap:.5rem;padding:.95rem 1rem;border-radius:999px;background:var(--gold);color:var(--navy-900,#03203D);font-weight:600;text-decoration:none;box-shadow:0 14px 40px -12px rgba(3,32,61,.55)}body{padding-bottom:72px}}
+
+/* ===== multi-page ===== */
+.page{padding-top:clamp(7.5rem,12vw,9.5rem);padding-bottom:clamp(4rem,8vw,6rem);background:var(--sand)}
+.page .back{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+nav.main a.on{color:var(--on-navy)}nav.main a.on::after{transform:scaleX(1)}
+nav.main a.nav-cta{display:none}
+.menu-btn{display:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-navy);background:rgba(241,238,232,.06);cursor:pointer;position:relative;margin-left:auto}
+.menu-btn i{position:absolute;left:14px;right:14px;height:1.5px;background:var(--on-navy);transition:transform .35s var(--ease),top .35s var(--ease)}
+.menu-btn i:first-child{top:18px}.menu-btn i:last-child{top:26px}
+body.menu-open .menu-btn i:first-child{top:22px;transform:rotate(45deg)}body.menu-open .menu-btn i:last-child{top:22px;transform:rotate(-45deg)}
+@media (max-width:1080px){nav.main{gap:1.3rem;font-size:.85rem}}
+@media (max-width:920px){
+ .menu-btn{display:block}
+ nav.main{display:flex!important;position:absolute;top:calc(100% + 10px);left:0;right:0;flex-direction:column;gap:0;padding:.6rem;border-radius:26px;background:rgba(2,21,41,.96);border:1px solid var(--line-navy);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .3s,transform .3s var(--ease)}
+ body.menu-open nav.main{opacity:1;transform:none;pointer-events:auto}
+ nav.main a{padding:1rem 1.2rem;font-size:1.05rem;border-radius:16px}nav.main a::after{display:none}
+ nav.main a.nav-cta{display:block;margin-top:.4rem;text-align:center;background:var(--gold);color:var(--navy-900);font-weight:600}
+}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:1rem;counter-reset:none}
+.flow li{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;gap:1.5rem;align-items:start;padding:1.8rem 2rem;border-radius:26px;background:linear-gradient(180deg,#fff,var(--paper));border:1px solid var(--line);box-shadow:0 30px 60px -45px rgba(2,21,41,.45)}
+.flow .n{font-family:var(--f-display);font-size:2.6rem;line-height:1;color:var(--gold)}
+.flow h3{font-size:1.7rem;margin:0 0 .5rem}.flow p{margin:0 0 .6rem;color:var(--muted)}
+.flow .you{color:var(--ink);font-size:.92rem;padding-left:.9rem;border-left:2px solid var(--gold)}
+.flow .t{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);background:var(--sand-2);padding:.45rem .8rem;border-radius:999px;white-space:nowrap}
+@media (max-width:700px){.flow li{grid-template-columns:1fr;gap:.6rem;padding:1.5rem}.flow .t{justify-self:start}}
+.protect{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.protect>div,.why-grid>div,.values>div{padding:1.7rem;border-radius:24px;background:var(--navy-900);color:var(--on-navy);display:grid;gap:.5rem;align-content:start}
+.protect b,.why-grid b,.values b{font-family:var(--f-display);font-weight:400;font-size:1.45rem;line-height:1.15}
+.protect p,.why-grid p,.values p{margin:0;color:var(--on-navy-muted);font-size:.94rem}
+.values .n{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;color:var(--gold-hi)}
+@media (max-width:900px){.protect,.why-grid{grid-template-columns:1fr 1fr}}@media (max-width:560px){.protect,.why-grid,.values{grid-template-columns:1fr!important}}
+.report{border-radius:28px;background:#fff;border:1px solid var(--line);overflow:hidden;box-shadow:0 40px 80px -50px rgba(2,21,41,.5)}
+.r-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.5rem 1.8rem;background:var(--navy-900);color:var(--on-navy)}
+.r-head small{display:block;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi)}.r-head b{font-family:var(--f-display);font-weight:400;font-size:1.6rem}
+.r-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.r-kpis>div{padding:1.3rem 1.8rem;border-right:1px solid var(--line)}.r-kpis>div:last-child{border-right:0}
+.r-kpis small{display:block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.r-kpis b{font-family:var(--f-mono);font-size:1.35rem;font-weight:500;color:var(--navy)}.r-kpis b.hi{color:#8a6a2f}
+@media (max-width:640px){.r-kpis{grid-template-columns:1fr 1fr}.r-kpis>div:nth-child(2){border-right:0}}
+.r-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:2rem;padding:1.6rem 1.8rem}
+.r-body table{width:100%;border-collapse:collapse;font-size:.95rem}.r-body td{padding:.65rem 0;border-bottom:1px solid var(--line)}.r-body td.v{text-align:right;font-family:var(--f-mono)}
+.r-notes ul{margin:.6rem 0 0;padding-left:1.1rem;color:var(--muted);font-size:.95rem;display:grid;gap:.4rem}
+@media (max-width:760px){.r-body{grid-template-columns:1fr}}
+.cta-band{margin-top:4rem;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;padding:1.8rem 2rem;border-radius:26px;background:var(--navy-900);color:var(--on-navy)}
+.cta-band p{margin:0;max-width:60ch;color:var(--on-navy-muted)}.cta-band b{color:var(--on-navy)}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.gcard{padding:1.8rem;border-radius:26px;background:linear-gradient(180deg,#fff,var(--paper));border:1px solid var(--line);display:grid;gap:.8rem;align-content:start}
+.gcard .n{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;color:#8a6a2f}.gcard h3{font-size:1.6rem;margin:0}
+.gcard table{width:100%;border-collapse:collapse;font-size:.92rem}.gcard td{padding:.55rem 0;border-bottom:1px solid var(--line)}.gcard td.v{text-align:right;font-family:var(--f-mono);white-space:nowrap;padding-left:.8rem}
+.gcard .pts{margin:0}.gcard p{margin:0;color:var(--muted);font-size:.95rem}.gcard .small{font-size:.85rem}
+@media (max-width:980px){.guide-grid{grid-template-columns:1fr 1fr}}@media (max-width:620px){.guide-grid{grid-template-columns:1fr}}
+.faq{display:grid;gap:.7rem}
+.faq details{border-radius:20px;background:#fff;border:1px solid var(--line);padding:0 1.5rem;transition:box-shadow .3s}
+.faq details[open]{box-shadow:0 24px 50px -36px rgba(2,21,41,.5)}
+.faq summary{cursor:pointer;list-style:none;padding:1.25rem 0;font-weight:600;color:var(--navy);display:flex;justify-content:space-between;gap:1rem}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-family:var(--f-mono);color:var(--gold);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}.faq details p{margin:0 0 1.3rem;color:var(--muted)}
+.mstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+.mstats>div{padding:1.8rem;border-radius:26px;background:linear-gradient(160deg,var(--navy-700),var(--navy-900));color:var(--on-navy);display:grid;gap:.5rem}
+.mstats b{font-family:var(--f-display);font-weight:400;font-size:clamp(2.4rem,4vw,3.4rem);line-height:1;color:var(--gold-hi)}.mstats small{color:var(--on-navy-muted);font-size:.9rem}
+@media (max-width:900px){.mstats{grid-template-columns:1fr 1fr}}
+.why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.page .note a,.next a,.consent a{color:inherit}
+#about .team{margin:1rem 0 3rem}#about .person span{color:var(--muted)}#about .portrait{color:var(--mist)}
+.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}@media (max-width:900px){.values{grid-template-columns:1fr 1fr}}
+.legalbox{margin-top:3rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.legalbox>div{padding:1.3rem 1.5rem;border-radius:20px;border:1px solid var(--line);background:#fff;display:grid;gap:.3rem}
+.legalbox small{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.legalbox b{font-weight:500;font-size:.95rem}
+@media (max-width:900px){.legalbox{grid-template-columns:1fr 1fr}}@media (max-width:520px){.legalbox{grid-template-columns:1fr}}
+.narrow{max-width:760px}.legal-doc h4{margin:2rem 0 .5rem}.legal-doc p{color:var(--muted)}
+.next3{margin:1.6rem 0 2rem;padding-left:1.2rem;display:grid;gap:.6rem;color:var(--on-navy-muted)}.next3 b{color:var(--on-navy)}
+.asks{display:flex;flex-wrap:wrap;gap:.4rem;padding:.35rem;border-radius:999px;background:var(--sand-2);justify-self:start}
+body.sub header.site .wrap,body.menu-open header.site .wrap{background:rgba(2,21,41,.92)}
+
+/* ===== v10 motion: veil, reveals, page swaps, cursor ===== */
+#veil{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 80% at 50% 40%,#0B2F55 0%,#021529 60%,#010B16 100%);display:grid;place-items:center;clip-path:inset(0 0 0 0);transition:clip-path 1.1s cubic-bezier(.76,0,.24,1)}
+html.veiled .hero *,html.veiled .hero{animation-play-state:paused!important}
+#veil.up{clip-path:inset(0 0 100% 0)}
+#veil .vm{display:grid;justify-items:center;gap:1.1rem;transition:opacity .5s,transform 1.1s cubic-bezier(.76,0,.24,1)}
+#veil.up .vm{opacity:0;transform:translateY(-40px)}
+#veil svg *{stroke-dasharray:100;stroke-dashoffset:100;animation:vdraw 1s cubic-bezier(.65,0,.35,1) forwards}
+#veil svg path:nth-child(2){animation-delay:.18s}#veil svg path:nth-child(3){animation-delay:.3s}
+#veil .vt{font-family:var(--f-display);font-size:1.5rem;letter-spacing:.02em;color:var(--on-navy);opacity:0;transform:translateY(10px);animation:vtext .8s .35s cubic-bezier(.2,.7,.2,1) forwards}
+#veil .vl{width:160px;height:1px;background:rgba(241,238,232,.12);overflow:hidden}
+#veil .vl i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));transform-origin:left;transform:scaleX(0);animation:vline 1s .2s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes vdraw{to{stroke-dashoffset:0}}@keyframes vtext{to{opacity:1;transform:none}}@keyframes vline{to{transform:scaleX(1)}}
+.rv-on [data-rv]{opacity:0;transform:translateY(34px);filter:blur(6px);transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease);transition-delay:var(--rd,0s)}
+.rv-on [data-rv].rv-in{opacity:1;transform:none;filter:none}
+.rv-on [data-rv="h"]{opacity:1;filter:none;transform:none;clip-path:inset(0 0 100% 0);translate:0 .5em;transition:clip-path 1.2s var(--ease),translate 1.2s var(--ease)}
+.rv-on [data-rv="h"].rv-in{clip-path:inset(-.2em -.2em -.3em -.2em);translate:0 0}
+.rv-on .frame[data-rv]{opacity:1;filter:none;transform:none;clip-path:inset(10% 6% 10% 6% round 28px);transition:clip-path 1.4s var(--ease)}
+.rv-on .frame[data-rv] img{transform:scale(1.18);transition:transform 1.8s var(--ease)}
+.rv-on .frame[data-rv].rv-in{clip-path:inset(0 0 0 0 round 28px)}.rv-on .frame[data-rv].rv-in img{transform:scale(1)}
+.rv-on .frame[data-rv].rv-in:hover img{transform:scale(1.03)}
+body.swap main{animation:swapin .8s var(--ease) both}
+@keyframes swapin{from{opacity:0;transform:translateY(24px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.sheen-line{position:fixed;left:0;right:0;top:0;height:2px;z-index:120;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold-hi),transparent);transform:translateX(-100%);opacity:0}
+body.swap .sheen-line{animation:sheenline .9s var(--ease)}
+@keyframes sheenline{0%{opacity:1;transform:translateX(-100%)}100%{opacity:0;transform:translateX(100%)}}
+.cur{position:fixed;left:0;top:0;z-index:150;pointer-events:none;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:1px solid rgba(198,162,107,.7);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s,border-color .35s,opacity .3s;opacity:0;mix-blend-mode:normal}
+.cur.on{opacity:1}.cur.big{width:70px;height:70px;margin:-35px 0 0 -35px;background:rgba(198,162,107,.12);border-color:rgba(232,201,146,.9)}
+.cur-dot{position:fixed;left:0;top:0;z-index:151;pointer-events:none;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--gold-hi);opacity:0;transition:opacity .3s}.cur-dot.on{opacity:1}
+.pcard.tilt{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .25s ease-out,box-shadow .5s var(--ease)}
+.pcard .glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(500px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%);opacity:0;transition:opacity .4s;z-index:2}
+.pcard.tilt .glare{opacity:1}
+@media (prefers-reduced-motion:reduce){#veil{display:none}.rv-on [data-rv]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;translate:none!important}.cur,.cur-dot{display:none}}
+</style>
+
+<div id="veil" aria-hidden="true"><div class="vm"><svg width="64" height="64" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="none" stroke="#C6A26B" stroke-width=".8" pathLength="100"/><path d="M3 17.5c4-2.6 8-2.6 12 0s8 2.6 12 0" fill="none" stroke="#F1EEE8" stroke-width=".8" pathLength="100"/><path d="M5 21.5c3.4-2 6.7-2 10 0s6.6 2 10 0" fill="none" stroke="#A9BDC8" stroke-width=".7" pathLength="100"/></svg><span class="vt">Southline Capital</span><span class="vl"><i></i></span></div></div>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('veiled');try{history.scrollRestoration='manual'}catch(e){}(function(){var h=location.hash.slice(1),pg=['opportunities','how','guide','marbella','about','legal','privacy','cookies'];if(h&&pg.indexOf(h)<0){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}window.scrollTo(0,0)})();</script>
+<div class="sheen-line" aria-hidden="true"></div>
+<header class="site" id="hdr">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Southline Capital, home">
+      <svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="#C6A26B" stroke-width="1.2"/><path d="M3 17.5c4-2.6 8-2.6 12 0s8 2.6 12 0" fill="none" stroke="#F1EEE8" stroke-width="1.2"/><path d="M5 21.5c3.4-2 6.7-2 10 0s6.6 2 10 0" fill="none" stroke="#A9BDC8" stroke-width="1"/></svg>
+      <span>Southline Capital</span>
+    </a>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <a href="#opportunities">Opportunities</a>
+      <a href="#how">How it works</a>
+      <a href="#guide">Investor guide</a>
+      <a href="#marbella">Why Marbella</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="nav-cta">Book a 20-minute call</a>
+    </nav>
+    <button class="menu-btn" id="menubtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainnav"><i></i><i></i></button>
+    <a class="btn btn-gold btn-sm magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+    <div class="progress" id="prog"></div>
+  </div>
+</header>
+
+<a class="mbar" href="#contact">Book a 20-minute call <span aria-hidden="true">→</span></a>
+<main id="top">
+  <section class="hero" style="padding:0">
+    <div class="media" id="heroMedia">
+      <video id="heroVid" autoplay muted loop playsinline preload="auto" poster="media/hero.jpg" aria-hidden="true">
+        <source src="media/hero.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="grid-lines" aria-hidden="true"></div>
+    <canvas id="sea" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <div class="wrap">
+      <span class="eyebrow fade-up" style="--d:.1s">Private real estate · Costa del Sol</span>
+      <h1 aria-label="The right property is only the start.">
+        <span class="w"><span style="--i:0">The</span></span> <span class="w"><span style="--i:1">right</span></span> <span class="w"><span style="--i:2">property</span></span> <span class="w"><span style="--i:3">is</span></span> <span class="w"><span style="--i:4">only</span></span> <span class="w"><span style="--i:5">the</span></span> <span class="w"><span style="--i:6"><em class="g">start.</em></span></span>
+      </h1>
+      <p class="lede fade-up" style="--d:.9s">We find, renovate and manage homes on the Costa del Sol for private investors. Every cost is priced before you commit, the title is in your name, and we get paid last, from the result.</p>
+      <div class="ctas fade-up" style="--d:1.05s">
+        <a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        <a class="btn btn-glass magnetic" href="#projects">See current projects</a>
+      </div>
+      <div class="hero-foot fade-up" style="--d:1.25s">
+        <div class="coords"><span>Title in your name</span><span>Every cost priced upfront</span><span>We get paid last</span></div>
+        <a class="scroll-cue" href="#intro"><i></i>Scroll</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track">
+    <span>Marbella</span><span>Puerto Banús</span><span>Nueva Andalucía</span><span>Benahavís</span><span>Estepona</span><span>Sierra Blanca</span><span>Golden Mile</span><span>Málaga</span>
+    <span>Marbella</span><span>Puerto Banús</span><span>Nueva Andalucía</span><span>Benahavís</span><span>Estepona</span><span>Sierra Blanca</span><span>Golden Mile</span><span>Málaga</span>
+  </div></div>
+
+  <div class="pillars" id="intro">
+    <div class="wrap grid">
+      <div class="pill reveal"><span class="n">01 · OWNERSHIP</span><b>Your name on the title</b><span>Every property is owned directly by you. No pooled fund, no blind commitment.</span></div>
+      <div class="pill reveal"><span class="n">02 · DISCIPLINE</span><b>Priced before you commit</b><span>Purchase, taxes, works and exit costs, line by line, before you sign anything.</span></div>
+      <div class="pill reveal"><span class="n">03 · PRESENCE</span><b>On the ground in Marbella</b><span>A local team that manages contractors, tenants and buyers so you don't have to.</span></div>
+    </div>
+  </div>
+
+  <section id="projects" class="projects">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Current opportunities</span><h2>Projects on our desk <em class="g">right now.</em></h2></div>
+        <p class="lede">Every opportunity comes with its business case: what it costs all-in, what it should sell or let for, and what you keep. Figures are for the whole project, before our share and tax. Open a project and move the sliders to test it yourself.</p>
+      </div>
+      <div class="feat" id="featured"></div>
+      <div class="explore">
+        <p><b id="more-count">More projects</b> are on our desk, from Golden Mile penthouses to income-producing apartments. Each one has a full business case.</p>
+        <a class="btn btn-navy magnetic" href="#opportunities">Explore more opportunities <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="opportunities" class="projects opp-page page" hidden>
+    <div class="wrap">
+      <a class="back" href="#projects">← Back to the home page</a>
+      <div class="sec-head" style="margin-top:1.5rem">
+        <div><span class="eyebrow">All opportunities</span><h2>Every project, <em class="g">with its numbers.</em></h2></div>
+        <p class="lede">Renovate-and-sell projects show the profit and the return on the all-in cost. Rental and larger projects also show the yield. Open any card to see the full business case and test the numbers yourself.</p>
+      </div>
+      <div class="more-head" style="margin-top:2rem">
+        <h3>On our desk</h3>
+        <div class="chips" role="group" aria-label="Filter projects">
+          <button class="chip" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" data-f="flip" aria-pressed="false">Renovate &amp; sell</button>
+          <button class="chip" data-f="let" aria-pressed="false">Buy &amp; let</button>
+        </div>
+      </div>
+      <div class="pgrid" id="pgrid"></div>
+      <div class="explore" style="margin-top:3rem"><p><b>Like what you see?</b> We share the full investment file, floor plans and contractor quotes in a first meeting.</p><a class="btn btn-gold magnetic" href="#contact">Book a first meeting <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+      <p class="note" style="margin-top:2.5rem;max-width:86ch">Prices are current asking prices from the listing agents. Works budgets marked <b>Est.</b> use our average renovation cost of €1,500–€2,000/m² (€1,750/m² used); they are our planning assumptions until a contractor quote is in; sale prices marked <b>Target</b> are our view from local comparables, not valuations. Every case assumes 7% transfer tax, 1.5% legal and registry, 0.4% of the price per month to hold the project and 5% agency fees on resale. Illustrative only, subject to due diligence.</p>
+    </div>
+  </section>
+
+  <section class="paid" id="paid">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">How we work with you</span><h2>We get paid <em class="g">last.</em></h2></div>
+        <p class="lede">Our interests sit behind yours. You see every cost before you commit, the property is in your name, and we earn from the result, not from the transaction.</p>
+      </div>
+      <div class="paid-grid">
+        <div class="pc"><span class="n">01 · RENOVATE &amp; SELL</span><b>Your capital back first</b><p>On sale, you receive your capital back, then a 6% a year priority return. Only the profit above that is shared: 70% to you, 30% to us.</p></div>
+        <div class="pc"><span class="n">02 · BUY &amp; LET</span><b>20% of the rent, all-inclusive</b><p>We run the property for 20% of gross rental income: guests and tenants, cleaning, maintenance and a clear monthly statement.</p></div>
+        <div class="pc"><span class="n">03 · OWNERSHIP</span><b>Your name on the title</b><p>You buy the property directly, through the notary and land registry. No pooled fund, no blind commitment, and every decision is yours.</p></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== How it works ===== -->
+  <section id="how" class="page" hidden>
+    <div class="wrap">
+      <a class="back" href="#top">← Home</a>
+      <div class="sec-head" style="margin-top:1.5rem">
+        <div><span class="eyebrow">How it works</span><h2>From a first call to <em class="g">your exit.</em></h2></div>
+        <p class="lede">Six steps, one team. You make every decision; we do the work in Marbella and keep you informed with plain numbers at every stage.</p>
+      </div>
+      <ol class="flow">
+        <li><span class="n">01</span><div><h3>A 20-minute call</h3><p>We get to know your goals, your budget and your timeline. No pitch, no obligation. If we are not the right fit, we say so.</p><p class="you">You receive: a short summary of what we would look for on your behalf.</p></div><span class="t">Week 1</span></li>
+        <li><span class="n">02</span><div><h3>Your brief</h3><p>We agree the strategy (renovate and sell, or buy and let), the areas, the budget for purchase and works, and the return you need. There is no minimum: you set the budget, we fit the project to it.</p><p class="you">You receive: a one-page investment brief to sign off.</p></div><span class="t">Week 1–2</span></li>
+        <li><span class="n">03</span><div><h3>Sourcing and the business case</h3><p>We search the open market and our agent network, view the homes ourselves and price the works with our contractors. Only the projects that pass our numbers reach you.</p><p class="you">You receive: a full business case for each match, like the ones on this site, with photos, quotes and comparable sales.</p></div><span class="t">Week 2–8</span></li>
+        <li><span class="n">04</span><div><h3>Purchase</h3><p>We negotiate, then coordinate the lawyer, the technical survey, the licence checks, the NIE and bank account if you need them, and the signing at the notary. The property is registered in your name or your company's.</p><p class="you">You receive: the title deed and a final cost statement.</p></div><span class="t">4–8 weeks</span></li>
+        <li><span class="n">05</span><div><h3>Works or letting</h3><p>Architect, permits, contractors and site visits are managed by us. For rentals we find guests and tenants, run cleaning and maintenance, and collect the rent.</p><p class="you">You receive: a monthly report with photos, spend against budget and the next steps.</p></div><span class="t">6–18 months</span></li>
+        <li><span class="n">06</span><div><h3>Sale or hold</h3><p>We price the home from real comparable sales, market it and handle the buyer. On a sale, you receive your capital back first, then a 6% a year priority return, and the profit above that is shared 70/30 in your favour.</p><p class="you">You receive: the sale proceeds and a closing statement, line by line.</p></div><span class="t">2–6 months</span></li>
+      </ol>
+      <p class="note" style="margin-top:1rem">Timings are typical, not guaranteed: 6–12 months in total for apartments and 12–18 months for villas, depending on the size of the project and the work needed.</p>
+
+      <div class="sec-head" style="margin-top:5rem">
+        <div><span class="eyebrow">Your money</span><h2>How your money <em class="g">is protected.</em></h2></div>
+        <p class="lede">You own the asset, you see every invoice and you approve every major spend.</p>
+      </div>
+      <div class="protect">
+        <div><b>Title in your name</b><p>The property is bought at a Spanish notary and registered at the land registry in your name or your company's, from day one.</p></div>
+        <div><b>Works paid in stages</b><p>Contractors are paid in stages against completed work, approved by the architect. <span class="ph">[Confirm: paid from an account you control]</span></p></div>
+        <div><b>Fixed budgets, written quotes</b><p>Every works budget is based on written contractor quotes plus a contingency, agreed with you before work starts. <span class="ph">[Confirm: fixed-price contracts]</span></p></div>
+        <div><b>Insurance and licences</b><p>Building licences are checked before purchase and works are insured. <span class="ph">[Confirm: 10-year structural insurance where required]</span></p></div>
+        <div><b>We get paid last</b><p>Our share of a sale comes only after you have your capital back and your 6% a year priority return.</p></div>
+        <div><b>Every euro reported</b><p>A monthly report shows spend against budget, with invoices, photos and the updated business case.</p></div>
+      </div>
+
+      <div class="sec-head" style="margin-top:5rem">
+        <div><span class="eyebrow">Reporting</span><h2>What your monthly <em class="g">report looks like.</em></h2></div>
+        <p class="lede">An example for a buy-and-let apartment, based on the La Maestranza business case. Illustrative figures for one summer month.</p>
+      </div>
+      <div class="report">
+        <div class="r-head"><div><small>Monthly owner report</small><b>Apartment, La Maestranza · August</b></div><span class="tag-pill">Illustrative example</span></div>
+        <div class="r-kpis">
+          <div><small>Nights let</small><b>29 / 31</b></div>
+          <div><small>Gross rent</small><b>€7,250</b></div>
+          <div><small>Costs</small><b>−€2,390</b></div>
+          <div><small>Net to you</small><b class="hi">€4,860</b></div>
+        </div>
+        <div class="r-body">
+          <table>
+            <tr><td>Management (20% of gross rent)</td><td class="v">−€1,450</td></tr>
+            <tr><td>Cleaning and laundry, 9 changeovers</td><td class="v">−€540</td></tr>
+            <tr><td>Community fees</td><td class="v">−€150</td></tr>
+            <tr><td>Utilities and internet</td><td class="v">−€190</td></tr>
+            <tr><td>Small repairs (air conditioning service)</td><td class="v">−€60</td></tr>
+          </table>
+          <div class="r-notes"><b>This month</b><ul><li>Average guest rating 4.9 from 9 stays</li><li>Long-term tenant agreed from 1 October to 31 May</li><li>Year to date: on track for about €50,000 gross rent</li></ul></div>
+        </div>
+      </div>
+      <div class="cta-band"><p><b>Want to see a real business case?</b> Book a call and we'll walk you through one of our current projects, line by line.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+    </div>
+  </section>
+
+  <!-- ===== Investor guide ===== -->
+  <section id="guide" class="page" hidden>
+    <div class="wrap">
+      <a class="back" href="#top">← Home</a>
+      <div class="sec-head" style="margin-top:1.5rem">
+        <div><span class="eyebrow">Investor guide</span><h2>Investing in Spain, <em class="g">made simple.</em></h2></div>
+        <p class="lede">What it takes to buy, own, let and sell property in Andalucía as a foreign investor. General information to help you prepare; your own tax adviser has the last word.</p>
+      </div>
+      <div class="guide-grid">
+        <article class="gcard"><span class="n">01 · BUYING</span><h3>What you need</h3><ul class="pts"><li><b>NIE</b>, the foreigner's tax number. We arrange the appointment or a power of attorney.</li><li><b>A Spanish bank account</b> to pay the price and the taxes.</li><li><b>Reservation and private contract</b>, usually with a 10% deposit, then signing at the notary.</li><li><b>Registration</b> at the land registry in your name or your company's.</li></ul><p class="small">You don't need to be in Spain: everything can be signed through a power of attorney.</p></article>
+        <article class="gcard"><span class="n">02 · BUYING COSTS</span><h3>Taxes and fees</h3><table><tr><td>Resale homes: transfer tax (ITP), Andalucía</td><td class="v">7%</td></tr><tr><td>New homes: VAT</td><td class="v">10%</td></tr><tr><td>New homes: stamp duty (AJD), Andalucía</td><td class="v">1.2%</td></tr><tr><td>Notary, registry and lawyer</td><td class="v">about 1.5%</td></tr></table><p class="small">Every business case on this site includes these costs.</p></article>
+        <article class="gcard"><span class="n">03 · OWNING</span><h3>Running costs</h3><ul class="pts"><li><b>IBI</b>, the annual property tax, and the rubbish charge, set by the town hall.</li><li><b>Community fees</b> in shared developments.</li><li><b>Non-resident income tax</b> on an empty home: a deemed income of 1.1–2% of the cadastral value, taxed at 19% (EU/EEA) or 24% (others).</li></ul></article>
+        <article class="gcard"><span class="n">04 · LETTING</span><h3>Rental income</h3><ul class="pts"><li><b>EU/EEA residents</b> pay 19% on net rental income, after deducting costs.</li><li><b>Other non-residents</b> pay 24% on gross rental income.</li><li><b>Holiday lets</b> need the community's permission and a tourist registration (VFT) before the first guest.</li></ul><p class="small">We file the quarterly non-resident returns for clients we manage.</p></article>
+        <article class="gcard"><span class="n">05 · SELLING</span><h3>When you sell</h3><ul class="pts"><li><b>Capital gains tax</b> for non-residents: 19% of the gain.</li><li><b>3% withholding:</b> the buyer keeps back 3% of the price and pays it to the tax office on your account. It counts towards your tax, and any excess is refunded.</li><li><b>Plusvalía</b>, the municipal tax on the land value increase, paid by the seller.</li></ul></article>
+        <article class="gcard"><span class="n">06 · STRUCTURE</span><h3>Personal or company?</h3><p>You can buy in your own name or through a company, Spanish or foreign. The right answer depends on your country of residence, the strategy and how long you hold. We work alongside your adviser to set it up before the purchase.</p></article>
+      </div>
+      <p class="note" style="margin-top:1.5rem">Rates from the <a href="https://sede.agenciatributaria.gob.es/Sede/en_gb/no-residentes/irnr-sin-establecimiento-permanente/tipos-gravamen-irnr-sin-establecimiento-permanente.html" target="_blank" rel="noopener">Spanish tax agency</a> and the Junta de Andalucía, checked December 2026. Tax rules change and depend on your circumstances; this is not tax advice. <span class="ph">[Tax adviser to review before publishing]</span></p>
+
+      <div class="sec-head" style="margin-top:5rem">
+        <div><span class="eyebrow">Questions</span><h2>What investors <em class="g">ask us first.</em></h2></div>
+        <p class="lede">Straight answers. If yours isn't here, ask it on the call.</p>
+      </div>
+      <div class="faq">
+        <details><summary>Is there a minimum investment?</summary><p>No. You tell us your budget for purchase and works, and we find and plan a project that fits it. Most clients start with one property.</p></details>
+        <details><summary>Do I own the property?</summary><p>Yes. The property is bought at the notary and registered in your name or your company's. We are never on the title.</p></details>
+        <details><summary>How do you get paid?</summary><p>On a renovation and sale, you receive your capital back first, then a 6% a year priority return. Only the profit above that is shared: 70% to you, 30% to us. On a rental we charge 20% of gross rental income for full management.</p></details>
+        <details><summary>How long does a project take?</summary><p>As a rule, 6–12 months for apartments and 12–18 months for villas, from purchase to sale. It depends on the size of the project and the work needed.</p></details>
+        <details><summary>Do I need to come to Spain?</summary><p>No. You can sign through a power of attorney and follow everything through our monthly reports. Most clients like to visit at least once, and we are happy to show you around.</p></details>
+        <details><summary>What if the works go over budget?</summary><p>Every budget includes a contingency and is based on written contractor quotes. If costs move, you see it in the monthly report and decide with us before anything changes.</p></details>
+        <details><summary>What if the property doesn't sell at the target price?</summary><p>Every business case shows a what-if table: sale 10% lower, works 15% higher, six months longer. You see the downside before you commit. If the market is slow, you can choose to let the property instead of selling.</p></details>
+        <details><summary>Can I use a mortgage?</summary><p>Yes. Spanish banks lend to non-residents, typically up to 60–70% of the price on a home. We introduce you to the banks and brokers we work with.</p></details>
+        <details><summary>Can I invest with partners or through my company?</summary><p>Yes. Several investors can co-own a property, or you can invest through a company. We help set it up with your lawyer.</p></details>
+        <details><summary>Is Southline a fund?</summary><p>No. We do not pool money or manage a fund. You buy a specific property directly, and we provide the sourcing, project and management services around it.</p></details>
+      </div>
+      <div class="cta-band"><p><b>Still have questions?</b> A 20-minute call answers most of them, with no obligation.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+    </div>
+  </section>
+
+  <!-- ===== Why Marbella ===== -->
+  <section id="marbella" class="page" hidden>
+    <div class="wrap">
+      <a class="back" href="#top">← Home</a>
+      <div class="sec-head" style="margin-top:1.5rem">
+        <div><span class="eyebrow">Why Marbella</span><h2>A market with <em class="g">depth.</em></h2></div>
+        <p class="lede">Marbella is Europe's best-known year-round coastal market: international buyers, limited land and a lifestyle that keeps demand high. The numbers behind it, with sources.</p>
+      </div>
+      <div class="mstats" id="mstats"><div><b>€5,607</b><small>per m², average asking price in Marbella, a record and up 10.6% in a year</small></div>
+        <div><b>€6,789</b><small>per m² on the Golden Mile and in Nagüeles</small></div>
+        <div><b>32%</b><small>of homes in Málaga province bought by foreigners (Q4 2025)</small></div>
+        <div><b>26.8m</b><small>passengers through Málaga airport in 2025, up 7.4%, a record</small></div></div>
+      <div class="why-grid">
+        <div><b>Limited supply</b><p>The coast is built between the mountains and the sea. Little new land comes to market in the best areas, so well-located homes hold their value.</p></div>
+        <div><b>International demand</b><p>Foreign buyers made up about a third of purchases in Málaga province at the end of 2025; across Spain the largest groups are British, German and Dutch. So the market does not depend on one economy.</p></div>
+        <div><b>Year-round life</b><p>International schools, golf, marinas, a mild winter and a fast-growing tech and services scene in Málaga keep people here all year, not only in summer.</p></div>
+        <div><b>Easy to reach</b><p>Málaga airport is under an hour from Marbella and handled 26.8 million passengers in 2025, 22 million of them international. Most European capitals are a short direct flight away.</p></div>
+        <div><b>A renovation gap</b><p>Many villas and apartments were built in the 1970s–2000s and no longer match what buyers want today. That gap between dated and renovated is where we work.</p></div>
+        <div><b>Rental demand</b><p>Long summers and a growing number of remote workers support both holiday lets and long lets, in communities that allow them.</p></div>
+      </div>
+      <p class="note" style="margin-top:1.5rem" id="msrc">Sources: <a href="https://www.theolivepress.es/spain-news/2026/03/10/property-prices-costa-del-sol/" target="_blank" rel="noopener">Olive Press, idealista data, March 2026</a> · <a href="https://www.idealista.com/en/news/property-for-sale-in-spain/2026/02/11/883167-foreign-buyers-near-100-000-home-purchases-in-spain-in-2025" target="_blank" rel="noopener">idealista, Land Registrars data, February 2026</a> · <a href="https://www.aena.es/es/prensa/el-aeropuerto-de-malaga-costa-del-sol-cierra-un-ano-historico-con-mas-de---267-millones-de-pasajeros-y-cerca-de-187.000-operaciones.html" target="_blank" rel="noopener">Aena, January 2026</a>. Asking prices, not sale prices.</p>
+      <div class="cta-band"><p><b>Want the local view on a specific area?</b> We'll share recent sales and what we see on the ground.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+    </div>
+  </section>
+
+  <!-- ===== About ===== -->
+  <section id="about" class="page" hidden>
+    <div class="wrap">
+      <a class="back" href="#top">← Home</a>
+      <div class="sec-head" style="margin-top:1.5rem">
+        <div><span class="eyebrow">About us</span><h2>Local team, <em class="g">investor mindset.</em></h2></div>
+        <p class="lede">Southline Capital was founded in Marbella to give private investors what we wanted ourselves: honest numbers, one accountable team and a share of the result instead of a commission. <span class="ph">[Founding year and one line on how it started]</span></p>
+      </div>
+      <div class="team">
+        <div class="person"><div class="portrait">Portrait</div><b><span class="ph">[Name]</span></b><span><span class="ph">[Founder &amp; Managing Partner]</span> · <span class="ph">[Two lines of background]</span></span></div>
+        <div class="person"><div class="portrait">Portrait</div><b><span class="ph">[Name]</span></b><span><span class="ph">[Head of Acquisitions]</span> · <span class="ph">[Two lines of background]</span></span></div>
+        <div class="person"><div class="portrait">Portrait</div><b><span class="ph">[Name]</span></b><span><span class="ph">[Head of Projects]</span> · <span class="ph">[Two lines of background]</span></span></div>
+      </div>
+      <div class="values">
+        <div><span class="n">01</span><b>Numbers first</b><p>Every project starts with three numbers: the price, the true cost of the work and what comparable homes actually sold for.</p></div>
+        <div><span class="n">02</span><b>Aligned with you</b><p>We are paid last, from the result. If the project does not make money for you, it does not make money for us.</p></div>
+        <div><span class="n">03</span><b>Nothing hidden</b><p>We show thin deals as well as strong ones, and the risks next to the returns.</p></div>
+        <div><span class="n">04</span><b>On the ground</b><p>We live and work in Marbella. We see the homes, meet the contractors and walk the sites ourselves.</p></div>
+      </div>
+      <div class="legalbox">
+        <div><small>Company</small><b><span class="ph">[Registered company name, S.L.]</span></b></div>
+        <div><small>CIF</small><b><span class="ph">[B-________]</span></b></div>
+        <div><small>Registered office</small><b><span class="ph">[Address, Marbella]</span></b></div>
+        <div><small>What we are</small><b>A property services company. Clients buy property directly; we do not pool money or manage a fund. <span class="ph">[Lawyer to confirm wording]</span></b></div>
+      </div>
+      <div class="cta-band"><p><b>Meet us.</b> On a call, or in person in Marbella.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+    </div>
+  </section>
+
+  <!-- ===== Legal pages (drafts) ===== -->
+  <section id="legal" class="page legal-doc" hidden>
+    <div class="wrap narrow">
+      <a class="back" href="#top">← Home</a>
+      <h2 style="margin-top:1.5rem">Legal notice</h2>
+      <p class="ph" style="display:inline-block">Draft for review by a Spanish lawyer before publication.</p>
+      <h4>1. Website owner</h4><p>In line with Spanish Law 34/2002 on information society services (LSSI), this website is owned by <span class="ph">[Registered company name, S.L.]</span>, CIF <span class="ph">[B-________]</span>, registered office <span class="ph">[address]</span>, registered in the Registro Mercantil de Málaga <span class="ph">[tomo/folio/hoja]</span>. Email: contact@southlinecapital.com.</p>
+      <h4>2. Purpose</h4><p>The website presents the property sourcing, project and management services of Southline Capital. Nothing on it is an offer, a solicitation or investment, tax or legal advice. Business cases are illustrative estimates, not forecasts.</p>
+      <h4>3. Intellectual property</h4><p>Texts, design and imagery belong to Southline Capital or are used with permission. Property photographs belong to their owners.</p>
+      <h4>4. Liability</h4><p>We take care that information is accurate, but cannot guarantee it is complete or current. Property values and rental income can fall as well as rise.</p>
+      <h4>5. Law and jurisdiction</h4><p>Spanish law applies. Disputes are subject to the courts of Marbella, unless consumer law provides otherwise.</p>
+    </div>
+  </section>
+  <section id="privacy" class="page legal-doc" hidden>
+    <div class="wrap narrow">
+      <a class="back" href="#top">← Home</a>
+      <h2 style="margin-top:1.5rem">Privacy policy</h2>
+      <p class="ph" style="display:inline-block">Draft for review by a Spanish lawyer before publication.</p>
+      <h4>Who is responsible</h4><p><span class="ph">[Registered company name, S.L.]</span>, CIF <span class="ph">[B-________]</span>, <span class="ph">[address]</span>. Contact: contact@southlinecapital.com.</p>
+      <h4>What we collect and why</h4><p>When you use the enquiry form we collect your name, email, phone if given, your interests and your message, to answer your enquiry and arrange a call. The legal basis is your consent and the steps you ask us to take before a possible contract (GDPR art. 6.1.a and 6.1.b).</p>
+      <h4>How long we keep it</h4><p>For as long as needed to deal with your enquiry and, if you become a client, for the legal retention periods. Otherwise we delete it after 24 months without contact.</p>
+      <h4>Who we share it with</h4><p>No one, except service providers who host our email and systems under a data processing agreement, and authorities where the law requires it.</p>
+      <h4>Your rights</h4><p>You can ask to access, correct, delete, restrict or move your data, or object to its use, by writing to contact@southlinecapital.com. You can also complain to the Spanish Data Protection Agency (aepd.es).</p>
+    </div>
+  </section>
+  <section id="cookies" class="page legal-doc" hidden>
+    <div class="wrap narrow">
+      <a class="back" href="#top">← Home</a>
+      <h2 style="margin-top:1.5rem">Cookie policy</h2>
+      <p class="ph" style="display:inline-block">Draft for review by a Spanish lawyer before publication.</p>
+      <p>This website uses no advertising or tracking cookies. It may store small technical preferences in your browser so the site works as expected. If we add analytics later, we will ask for your consent first and list the cookies here.</p>
+    </div>
+  </section>
+
+  <dialog id="case" aria-labelledby="case-title">
+    <div class="case">
+      <button class="x" id="case-close" aria-label="Close business case">✕</button>
+      <div class="case-hero" id="case-hero"></div>
+      <div class="case-body" id="case-body"></div>
+    </div>
+  </dialog>
+
+  <section class="thesis">
+    <div class="wrap grid">
+      <div class="reveal">
+        <span class="eyebrow">Why Southline</span>
+        <p class="big" style="margin-top:1.4rem">On the coast, returns are made at the purchase, protected during the works and <em class="g">realised at the exit.</em> We manage all three.</p>
+        <p class="lede">Every acquisition starts with three numbers: the price, the true cost of the work the home needs, and what comparable homes have actually sold for. Those numbers decide the strategy, renovate and sell or hold and let. Never the other way round.</p>
+      </div>
+      <figure class="frame reveal" style="margin:0"><img data-src="media/terrace.jpg" alt="Sunlit villa terrace overlooking the Mediterranean" class="px"></figure>
+    </div>
+  </section>
+
+  <section id="approach" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Our approach</span><h2>One team, from first viewing to <em class="g">final sale.</em></h2></div>
+        <p class="lede">Most investors juggle agents, lawyers, architects, builders and letting managers. We bring them under one roof and stay accountable for the result.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal glow"><span class="n">1</span><h3>Source &amp; acquire</h3><p>We find homes worth owning, including off-market opportunities, and run the purchase end to end.</p><ul><li>Off-market and agent-network sourcing</li><li>Comparable-sales pricing and offer strategy</li><li>Legal, notary and registry coordinated</li></ul></div>
+        <div class="step reveal glow"><span class="n">2</span><h3>Improve &amp; manage</h3><p>We deliver the works on budget and run the property as an asset, not a second home.</p><ul><li>Architects, permits and contractors managed</li><li>Financing coordination</li><li>Rent, running costs and reporting, monthly</li></ul></div>
+        <div class="step reveal glow"><span class="n">3</span><h3>Plan the exit</h3><p>We review the position with you and act on the decision: sell, refinance or reinvest.</p><ul><li>Market-led pricing on resale</li><li>Tax-efficient timing, with your advisers</li><li>Rollover into the next acquisition</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="strategies" class="strategies">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Investment strategies</span><h2>Two ways to <em class="g">own the coast.</em></h2></div>
+        <p class="lede">Choose a shorter value-add cycle or a long-term income asset. Many of our clients run both.</p>
+      </div>
+      <div class="strat-grid">
+        <article class="strat reveal">
+          <figure class="frame" style="margin:0"><img data-src="media/interior.jpg" alt="Renovated villa interior in warm natural light"></figure>
+          <div class="body">
+            <span class="tag">Value-add</span>
+            <h3>Acquire, improve, resell.</h3>
+            <p>We buy homes with clear room for improvement, price the work in full before you commit, and manage the renovation through to sale.</p>
+            <div class="ex" data-ex="las-chapas"></div>
+            <dl><dt>Suits</dt><dd>Investors seeking capital growth over a defined cycle</dd><dt>Horizon</dt><dd>6–12 months for apartments, 12–18 months for villas, depending on the size of the project and the work needed</dd><dt>Budget</dt><dd>No minimum. You set the budget; we source the property and plan the works to fit it</dd></dl>
+            <a class="btn btn-gold magnetic" href="#contact" data-interest="Value-add">Discuss a renovation <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
+        </article>
+        <article class="strat reveal">
+          <figure class="frame" style="margin:0"><img data-src="media/villa.jpg" alt="White Andalusian villa with pool at golden hour"></figure>
+          <div class="body">
+            <span class="tag">Long-term ownership</span>
+            <h3>Buy, hold, let.</h3>
+            <p>We help you choose the right rental property and run it for you, from setting the rent to planning repairs, with clear reporting on what it earns.</p>
+            <div class="ex" data-ex="maestranza"></div>
+            <dl><dt>Suits</dt><dd>Investors seeking steady income and a hard asset</dd><dt>Horizon</dt><dd>Long-term, for as long as you choose to hold</dd><dt>Budget</dt><dd>No minimum. You set the budget; we source the property and plan the works to fit it</dd></dl>
+            <a class="btn btn-gold magnetic" href="#contact" data-interest="Long-term ownership">Discuss rental ownership <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+          </div>
+        </article>
+      </div>
+      <div class="gallery">
+        <figure class="frame reveal" style="margin:0"><img data-src="media/coast.jpg" alt="Aerial view of the Marbella coastline" class="px"></figure>
+        <figure class="frame reveal" style="margin:0"><img data-src="media/detail.jpg" alt="Architectural detail of a whitewashed Andalusian home" class="px"></figure>
+        <figure class="frame reveal" style="margin:0"><img data-src="media/dusk.jpg" alt="Dusk over the golf valley and the sea from a hillside terrace" class="px"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers" style="padding-top:clamp(3rem,6vw,5rem)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">The numbers</span><h2>No surprises <em class="g">after signing.</em></h2></div>
+        <p class="lede">This is how we present every deal: every cost on the page before you commit. Two worked examples in Andalucía.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Worked examples">
+        <span class="pill-bg" id="pillbg"></span>
+        <button class="tab" role="tab" id="tab-va" aria-controls="panel-va" aria-selected="true">Value-add: cost to finish</button>
+        <button class="tab" role="tab" id="tab-lt" aria-controls="panel-lt" aria-selected="false">Rental: earnings after costs</button>
+      </div>
+
+      <div id="panel-va" role="tabpanel" aria-labelledby="tab-va" class="memo">
+        <div class="ledger">
+          <span class="illus">Illustrative example · not a forecast</span>
+          <div class="comp" aria-label="Where the €1,515,000 goes">
+            <div class="bar"><span class="c1" style="width:66.01%"></span><span class="c3" style="width:23.10%"></span><span class="c2" style="width:5.54%"></span><span class="c5" style="width:2.31%"></span><span class="c4" style="width:1.85%"></span><span class="c6" style="width:1.19%"></span></div>
+            <ul><li><i class="c1"></i>Purchase <b>66%</b></li><li><i class="c3"></i>Works <b>23%</b></li><li><i class="c2"></i>Tax &amp; legal <b>5.5%</b></li><li><i class="c5"></i>Contingency <b>2.3%</b></li><li><i class="c4"></i>Fees &amp; permits <b>1.8%</b></li><li><i class="c6"></i>Holding <b>1.2%</b></li></ul>
+          </div>
+          <h4>All-in cost before sale</h4>
+          <div class="tscroll"><table>
+            <tr><td>Agreed purchase price</td><td class="v">€1,000,000</td></tr>
+            <tr><td>Transfer tax (ITP)<small>7% on an assumed €1m base</small></td><td class="v">€70,000</td></tr>
+            <tr><td>Lawyer, notary and land registry</td><td class="v">€14,000</td></tr>
+            <tr><td>Works allowance</td><td class="v">€350,000</td></tr>
+            <tr><td>Architect, supervision, permits and works taxes</td><td class="v">€28,000</td></tr>
+            <tr><td>Construction contingency<small>10% of works</small></td><td class="v">€35,000</td></tr>
+            <tr><td>Holding costs during works<small>Interest, insurance, IBI and utilities</small></td><td class="v">€18,000</td></tr>
+            <tr class="total"><td>Total before sale costs</td><td class="v">€1,515,000</td></tr>
+          </table></div>
+          <h4 style="margin-top:2rem">Works allowance by trade</h4>
+          <div class="tscroll"><table>
+            <tr><td>Envelope, waterproofing and windows</td><td class="v">€80,000</td></tr>
+            <tr><td>Electrical, plumbing and climate</td><td class="v">€85,000</td></tr>
+            <tr><td>Kitchen, bathrooms and joinery</td><td class="v">€80,000</td></tr>
+            <tr><td>Flooring, plaster, painting and finishes</td><td class="v">€70,000</td></tr>
+            <tr><td>External works, testing and handover</td><td class="v">€35,000</td></tr>
+            <tr class="total"><td>Works allowance</td><td class="v">€350,000</td></tr>
+          </table></div>
+        </div>
+        <div class="side">
+          <div class="kpi"><div class="k">All-in cost</div><div class="val" data-count="1.515" data-pre="€" data-suf="m" data-dec="3">€1.515m</div><p>Purchase, taxes, works, contingency and holding costs on a €1m acquisition, including unrecoverable VAT where it applies.</p></div>
+          <div class="kpi"><div class="k">Resale tax saving at €450,000</div><div class="val" data-count="22500" data-pre="€" data-dec="0">€22,500</div><p>A qualifying professional buyer may pay 2% transfer tax instead of 7% on a home valued up to €500,000: €9,000 instead of €31,500. Above the threshold, 7% applies (€550,000 → €38,500).</p></div>
+          <p class="note">We set the asking price from recent sales of comparable nearby homes and live listings you can view. Changes to timing or exit route can trigger additional tax and interest. Benchmark: local contractors quote €800–€1,600 per m² for a full renovation. Sources: <a href="https://www.juntadeandalucia.es" target="_blank" rel="noopener">Junta de Andalucía</a>, <a href="https://sede.agenciatributaria.gob.es" target="_blank" rel="noopener">AEAT</a>.</p>
+        </div>
+      </div>
+
+      <div id="panel-lt" role="tabpanel" aria-labelledby="tab-lt" class="memo" hidden>
+        <div class="ledger">
+          <span class="illus">Illustrative example · not a forecast</span>
+          <div class="comp" aria-label="Where €24,200 of rent goes">
+            <div class="bar"><span class="c3" style="width:34.92%"></span><span class="c1" style="width:35.54%"></span><span class="c2" style="width:24.79%"></span><span class="c4" style="width:4.75%"></span></div>
+            <ul><li><i class="c3"></i>Cash to you <b>€8,450</b></li><li><i class="c1"></i>Running costs <b>€8,600</b></li><li><i class="c2"></i>Loan interest <b>€6,000</b></li><li><i class="c4"></i>Company tax <b>€1,150</b></li></ul>
+          </div>
+          <h4>Acquisition: €400,000 apartment</h4>
+          <div class="tscroll"><table>
+            <tr><td>Purchase price</td><td class="v">€400,000</td></tr>
+            <tr><td>Transfer tax (ITP) at 7%</td><td class="v">€28,000</td></tr>
+            <tr><td>Legal, notary and registry</td><td class="v">€6,000</td></tr>
+            <tr><td>Furnishing</td><td class="v">€16,000</td></tr>
+            <tr class="total"><td>Total invested before financing</td><td class="v">€450,000</td></tr>
+          </table></div>
+          <h4 style="margin-top:2rem">One year: one tenant at €2,200/month</h4>
+          <div class="tscroll"><table>
+            <tr><td>Rent collected<small>11 months, allowing one vacant month</small></td><td class="v">€24,200</td></tr>
+            <tr class="sub"><td>Community fees</td><td class="v">−€1,800</td></tr>
+            <tr class="sub"><td>IBI and local charges</td><td class="v">−€950</td></tr>
+            <tr class="sub"><td>Landlord insurance</td><td class="v">−€450</td></tr>
+            <tr class="sub"><td>Repairs</td><td class="v">−€1,200</td></tr>
+            <tr class="sub"><td>Company accounting</td><td class="v">−€1,800</td></tr>
+            <tr class="sub"><td>Letting and management</td><td class="v">−€2,400</td></tr>
+            <tr class="total"><td>Operating cash before debt and tax</td><td class="v">€15,600</td></tr>
+          </table></div>
+          <h4 style="margin-top:2rem">After financing and company tax</h4>
+          <div class="tscroll"><table>
+            <tr><td>Operating cash</td><td class="v">€15,600</td></tr>
+            <tr class="sub"><td>Loan interest (assumed)</td><td class="v">−€6,000</td></tr>
+            <tr class="sub"><td>Depreciation (illustrative, non-cash)</td><td class="v">−€5,000</td></tr>
+            <tr><td>Taxable profit</td><td class="v">€4,600</td></tr>
+            <tr class="sub"><td>Company tax at 25%</td><td class="v">−€1,150</td></tr>
+            <tr class="total"><td>Cash after interest and tax</td><td class="v">€8,450</td></tr>
+          </table></div>
+        </div>
+        <div class="side">
+          <div class="kpi"><div class="k">Net operating yield</div><div class="val" data-count="3.47" data-suf="%" data-dec="2">3.47%</div><p>€15,600 on €450,000 invested, before debt and tax. With ten occupied months instead of eleven: €13,400.</p></div>
+          <div class="kpi"><div class="k">Letting model</div><div class="val" style="font-size:2rem">Year-round or seasonal</div><p>We model both before you buy. Seasonal lets can earn more but carry more vacancy, management and tax.</p></div>
+          <p class="note">From 1 December 2026, furnished stays of up to 30 nights with the same guest generally carry 10% VAT; longer stays are generally exempt. Example: a €1,100 booking includes €100 VAT; less €42 deductible input VAT, €58 is payable. Sources: <a href="https://sede.agenciatributaria.gob.es" target="_blank" rel="noopener">AEAT</a>, <a href="https://www.boe.es" target="_blank" rel="noopener">BOE</a>.</p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:3rem;max-width:80ch">Worked examples are illustrative, use stated assumptions and are not a forecast or promise of returns. Tax treatment depends on your circumstances and may change. Take independent tax and legal advice before investing.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="bg"><img data-src="media/dusk.jpg" alt=""></div>
+    <div class="wrap grid">
+      <div class="reveal">
+        <span class="eyebrow">Private enquiries</span>
+        <h2>Start with a <em class="g">20-minute call.</em></h2>
+        <p class="lede">Tell us what you're looking for. We'll answer your questions, show you a live business case and tell you honestly whether we are the right fit. No obligation.</p>
+        <ol class="next3"><li><b>A 20-minute call</b> by video or phone, at a time that suits you.</li><li><b>Matched business cases</b> for projects that fit your budget.</li><li><b>A viewing</b> in Marbella, if you want one.</li></ol>
+        <div class="email"><code id="mail">contact@southlinecapital.com</code><button type="button" id="copy">Copy email</button></div>
+      </div>
+      <form id="enq" class="reveal" novalidate>
+        <div class="full asks" role="group" aria-label="What would you like?">
+          <button type="button" class="chip" data-ask="call" data-btn="Book my call" aria-pressed="true">Book a call</button>
+          <button type="button" class="chip" data-ask="file" data-btn="Send me the investment file" aria-pressed="false">Get an investment file</button>
+          <button type="button" class="chip" data-ask="question" data-btn="Send my question" aria-pressed="false">Ask a question</button>
+          <input type="hidden" id="f-ask" name="ask" value="call">
+        </div>
+        <label>Name<input id="f-name" name="name" autocomplete="name" required></label>
+        <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <label>Interested in<select id="f-interest" name="interest"><option>Value-add</option><option>Long-term ownership</option><option>Both</option><option>An existing portfolio</option><option>The property brochure</option></select></label>
+        <label>Capital to deploy<select id="f-capital" name="capital"><option>Under €500k</option><option>€500k – €1m</option><option>€1m – €3m</option><option>€3m +</option><option>Prefer not to say</option></select></label>
+        <label>Phone or WhatsApp (optional)<input id="f-phone" name="phone" type="tel" autocomplete="tel"></label>
+        <label>Best time to call<select id="f-time" name="time"><option>Morning (CET)</option><option>Afternoon (CET)</option><option>Evening (CET)</option><option>Any time</option></select></label>
+        <label class="full">Message<textarea id="f-msg" name="message" placeholder="Areas, timing, anything we should know."></textarea></label>
+        <label class="consent full"><input id="f-consent" type="checkbox" required><span>I agree that Southline Capital may contact me about this enquiry, as set out in the <a href="#privacy">privacy policy</a>.</span></label>
+        <div class="full"><button class="btn btn-ink magnetic" type="submit"><span id="f-submit-t">Book my call</span> <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
+        <p class="next full">We get back to you to confirm a time. Your details are used only to answer you.</p>
+        <p class="formmsg" id="formmsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="big" aria-hidden="true">Southline Capital</div>
+    <div class="top">
+      <div>
+        <a class="mark" href="#top"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="#C6A26B" stroke-width="1.2"/><path d="M3 17.5c4-2.6 8-2.6 12 0s8 2.6 12 0" fill="none" stroke="#F1EEE8" stroke-width="1.2"/><path d="M5 21.5c3.4-2 6.7-2 10 0s6.6 2 10 0" fill="none" stroke="#A9BDC8" stroke-width="1"/></svg><span>Southline Capital</span></a>
+        <p style="margin-top:1rem;max-width:36ch">Private real estate on the Costa del Sol. Marbella, Spain.</p>
+      </div>
+      <div><h5>Explore</h5><ul><li><a href="#opportunities">Opportunities</a></li><li><a href="#how">How it works</a></li><li><a href="#guide">Investor guide</a></li><li><a href="#marbella">Why Marbella</a></li><li><a href="#about">About</a></li><li><a href="#contact">Book a call</a></li></ul></div>
+      <div><h5>Legal</h5><ul><li><a href="#legal">Legal notice</a></li><li><a href="#privacy">Privacy policy</a></li><li><a href="#cookies">Cookie policy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <p><span class="ph">[Registered company name, S.L.]</span> · CIF <span class="ph">[B-________]</span> · <span class="ph">[Registered address, Marbella]</span> · Registro Mercantil de Málaga <span class="ph">[tomo/folio/hoja]</span></p>
+      <p>The content of this website is general information only and is not investment, tax or legal advice, an offer, or a solicitation. Southline Capital provides property sourcing, project and management services under agreed terms; clients acquire and own property directly. <span class="ph">[Regulatory status statement, to be confirmed with counsel]</span></p>
+      <p>Property values and rental income can fall as well as rise. Past performance is not a reliable indicator of future results. Renovation costs, timelines, taxes and resale prices may differ from any estimate shown.</p>
+      <p>Imagery shown is illustrative. © 2026 Southline Capital</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // media: load images, hide empty frames gracefully
+  [].forEach.call(document.querySelectorAll('img[data-src]'),function(img){
+    var f=img.closest('.frame');
+    img.addEventListener('error',function(){img.remove();if(f)f.classList.add('empty')});
+    img.src=img.getAttribute('data-src');
+  });
+  var vid=document.getElementById('heroVid');
+  if(vid){vid.addEventListener('error',function(){vid.remove()},true);var s=vid.querySelector('source');if(s)s.addEventListener('error',function(){vid.remove()});if(still){vid.removeAttribute('autoplay');try{vid.pause()}catch(e){}}}
+
+  // header state + progress bar
+  var hdr=document.getElementById('hdr'),prog=document.getElementById('prog');
+  function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;hdr.classList.toggle('scrolled',y>40);prog.style.setProperty('--p',h>0?y/h:0);parallax()}
+  // parallax on photos
+  var pxs=[].slice.call(document.querySelectorAll('.frame img'));
+  function parallax(){if(still)return;}
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // sea lines over hero
+  var c=document.getElementById('sea'),x=c.getContext('2d'),w,h,t=0;
+  function size(){var d=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);draw()}
+  function draw(){x.clearRect(0,0,w,h);var hz=h*.55,n=26;for(var i=0;i<n;i++){var p=i/n,y0=hz+Math.pow(p,1.7)*(h-hz)*1.05,amp=1+p*9,len=140+p*380;x.beginPath();for(var px=0;px<=w;px+=10){var y=y0+Math.sin(px/len+t*(.6+p)+i)*amp+Math.sin(px/(len*.37)-t*.8+i*2)*amp*.35;px?x.lineTo(px,y):x.moveTo(px,y)}x.strokeStyle='rgba(169,189,200,'+(0.05+p*0.16)+')';x.lineWidth=.6+p*.7;x.stroke()}}
+  function loop(){t+=.006;draw();requestAnimationFrame(loop)}
+  addEventListener('resize',size);size();if(!still)requestAnimationFrame(loop);
+
+  // magnetic buttons
+  if(!still&&matchMedia('(hover:hover)').matches){
+    [].forEach.call(document.querySelectorAll('.magnetic'),function(b){
+      b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();b.style.setProperty('--bx',((e.clientX-r.left-r.width/2)*.18)+'px');b.style.setProperty('--by',((e.clientY-r.top-r.height/2)*.3)+'px')});
+      b.addEventListener('mouseleave',function(){b.style.setProperty('--bx','0px');b.style.setProperty('--by','0px')});
+    });
+  }
+  // spotlight on step cards
+  [].forEach.call(document.querySelectorAll('.glow'),function(el){el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+
+  // tabs with sliding pill
+  var tabs=[].slice.call(document.querySelectorAll('.tab')),pill=document.getElementById('pillbg');
+  function movePill(tab){pill.style.left=tab.offsetLeft+'px';pill.style.width=tab.offsetWidth+'px'}
+  function select(tab){tabs.forEach(function(b){var on=b===tab;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).hidden=!on});movePill(tab);countUp(document.getElementById(tab.getAttribute('aria-controls')))}
+  tabs.forEach(function(b,i){b.addEventListener('click',function(){select(b)});b.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];select(n);n.focus()}})});
+  movePill(tabs[0]);addEventListener('resize',function(){movePill(tabs.filter(function(t){return t.getAttribute('aria-selected')==='true'})[0])});
+  if(document.fonts)document.fonts.ready.then(function(){movePill(tabs.filter(function(t){return t.getAttribute('aria-selected')==='true'})[0])});
+
+  // count-up figures (final value is already in the markup)
+  function fmt(v,d){return v.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function countUp(scope){if(still)return;[].forEach.call(scope.querySelectorAll('[data-count]'),function(el){var to=parseFloat(el.dataset.count),d=+el.dataset.dec||0,pre=el.dataset.pre||'',suf=el.dataset.suf||'',t0=null;function step(ts){if(!t0)t0=ts;var k=Math.min((ts-t0)/1400,1),e=1-Math.pow(1-k,4);el.textContent=pre+fmt(to*e,d)+suf;if(k<1)requestAnimationFrame(step)}requestAnimationFrame(step)})}
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){countUp(en.target);io.unobserve(en.target)}})},{threshold:.4});io.observe(document.getElementById('panel-va'))}
+
+  // strategy buttons preset the form
+  [].forEach.call(document.querySelectorAll('[data-interest]'),function(a){a.addEventListener('click',function(){document.getElementById('f-interest').value=a.getAttribute('data-interest')})});
+
+  // copy email
+  document.getElementById('copy').addEventListener('click',function(){var btn=this,el=document.getElementById('mail');function sel(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected'}try{navigator.clipboard.writeText(el.textContent).then(function(){btn.textContent='Copied ✓'},sel)}catch(e){sel()}});
+
+  // form (preview: nothing is sent)
+  document.getElementById('enq').addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('formmsg');var name=document.getElementById('f-name').value.trim(),email=document.getElementById('f-email').value.trim();if(!name||!/^\S+@\S+\.\S+$/.test(email)){m.textContent='Add your name and a valid email address so we can reply.';return}if(!document.getElementById('f-consent').checked){m.textContent='Tick the consent box so we can contact you about your enquiry.';return}var btn=e.target.querySelector('button[type=submit]');btn.disabled=true;m.textContent='Sending…';
+    var v=function(id){var el=document.getElementById(id);return el?String(el.value).slice(0,2000):''};
+    var data={ask:v('f-ask'),name:name.slice(0,200),email:email.slice(0,200),phone:v('f-phone'),time:v('f-time'),interest:v('f-interest'),capital:v('f-capital'),message:v('f-msg'),sentAt:new Date().toISOString()};
+    var timer=setTimeout(function(){mail()},15000);
+    var TO='contact@southlinecapital.com';
+    function done(){clearTimeout(timer);e.target.reset();btn.disabled=false;m.textContent='Thank you, '+name.split(' ')[0]+'. We have your request and will be in touch to confirm a time.'}
+    function mail(){clearTimeout(timer);btn.disabled=false;var body=['Request: '+data.ask,'Name: '+data.name,'Email: '+data.email,'Phone/WhatsApp: '+data.phone,'Best time: '+data.time,'Interested in: '+data.interest,'Capital: '+data.capital,'','Message:',data.message].join('\n');
+      m.innerHTML='';m.appendChild(document.createTextNode('We could not send this automatically. '));var a=document.createElement('a');a.href='mailto:'+TO+'?subject='+encodeURIComponent('Southline: '+data.ask+' ('+data.name+')')+'&body='+encodeURIComponent(body);a.textContent='Send it by email instead';m.appendChild(a);m.appendChild(document.createTextNode(' (your details are filled in).'))}
+    function web(){return fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.assign({_subject:'New Southline enquiry: '+data.ask+' ('+data.name+')',_template:'table',_captcha:'false',_replyto:data.email},data))}).then(function(r){return r.json()}).then(function(j){if(j&&(j.success===true||j.success==='true'))done();else mail()})}
+    (async function(){var c=window.claude,inFrame=!!(c&&c.use);if(inFrame){try{var db=await c.use('db'),u=await c.use('user');var id=u&&await u.id();if(db&&id){await db.doc('enquiries/'+id).set(data);done();return}}catch(err){}}
+      try{await web()}catch(err){mail()}})();
+  });
+})();
+</script>
+<script>
+(function(){
+  /* Business-case data. src: L = listing, Q = quote, E = our estimate, T = target from local comparables. */
+  var A={itp:.07,legal:.015,holdPm:.004,sellFee:.05};
+  var P=[
+    {id:'las-chapas',featured:true,big:true,name:'Villa for completion',area:'Las Chapas, Marbella East',kind:'flip',label:'Completion',img:'media/projects/las-chapas.jpg',imgAlt:'Architect’s rendering of the finished villa in Las Chapas',
+     facts:['5 bedrooms','484 m² built','1,100 m² plot','Cinema','Gym','Licences in place'],
+     price:1600000,priceSrc:'L',works:800000,worksSrc:'Q',worksNote:'Worst case of the €700k–€800k estimate to finish',cont:0,months:12,
+     sale:3500000,saleSrc:'T',saleNote:'Target €3.3m–€3.5m once complete',saleRange:[2600000,4200000],worksRange:[500000,1100000],
+     why:['Around 70% built, so the structure, permits and biggest risks are already behind it','Buying at €1.6m and finishing for at most €800k puts the all-in cost far below a finished villa of this size','Licences reported ready to restart work immediately','5 bedrooms, cinema and gym on a 1,100 m² plot in a wooded, established area'],
+     risks:['The €700k–€800k completion budget needs a technical survey before signing','Buying an unfinished building can carry 10% VAT plus stamp duty instead of 7% transfer tax','The construction timeline depends on the contractor taking over a part-built site']},
+    {id:'la-quinta',featured:true,big:true,name:'Frontline golf villa',area:'La Quinta Golf, Benahavís',kind:'flip',label:'Value-add',img:'media/projects/la-quinta.jpg',imgAlt:'Frontline golf villa in La Quinta with garden and terrace',
+     facts:['5 bedrooms','4 bathrooms','561 m² built','107 m² terrace','1,466 m² plot','Sea, golf & mountain views','4-car garage','Bodega','Pool & poolhouse'],
+     price:2350000,priceSrc:'L',works:350000,worksSrc:'E',worksNote:'Refurbishment budget, to be confirmed by quote',cont:.1,months:9,
+     sale:3650000,saleSrc:'E',saleNote:'Est. about €6,500/m² renovated for frontline golf in Benahavís',saleRange:[2800000,5000000],worksRange:[150000,1200000],
+     why:['Frontline to La Quinta Golf with sea, golf and mountain views','Recently reduced asking price','Unusually large: 561 m² on a 1,466 m² plot, with a poolhouse that can become a guest house','4-car garage and a large bodega with room to add value'],
+     risks:['Scope and cost of the refurbishment are not yet quoted','Large homes take longer to sell; the plan assumes 9 months','Sale price needs supporting comparables before committing']},
+    {id:'las-lolas',name:'Apartment, Las Lolas',area:'Nueva Andalucía',kind:'flip',label:'Value-add',img:null,
+     facts:['3 bedrooms, 4th planned','New bathrooms','Bank sale'],
+     price:525000,priceSrc:'L',works:110000,worksSrc:'Q',worksNote:'Contractor quote €90k–€130k, incl. a 4th bedroom',cont:.1,months:6,
+     sale:895000,saleSrc:'T',saleNote:'Comparable units sold for €870k and €875k; launch at €925k',saleRange:[750000,1000000],worksRange:[60000,180000],
+     why:['Two comparable units in the same development sold for €870k and €875k','Adding a fourth bedroom and new bathrooms moves it into a higher price bracket','Short project: about 6 months'],
+     risks:['Margin is sensitive to the purchase price; every €25k off the price adds about 4 points of return','Bank sales can be slow to complete']},
+    {id:'torre-bermeja',big:true,name:'Beachfront duplex penthouse',area:'Torre Bermeja, New Golden Mile',kind:'flip',label:'Value-add',img:'media/projects/torre-bermeja.jpg',imgAlt:'Torre Bermeja gardens and palm trees by the sea',
+     facts:['3 bedrooms','2 bathrooms','210 m² built','185 m² terraces','Beachfront complex','24h security'],
+     price:2250000,priceSrc:'L',works:367500,worksSrc:'E',worksNote:'Est. €1,750/m² (our average €1,500–€2,000/m²)',cont:.1,months:9,
+     sale:4000000,saleSrc:'T',saleNote:'Local view €4.0m–€4.2m; a comparable in the same complex is asking €5m',saleRange:[3200000,5000000],worksRange:[200000,800000],
+     why:['Beachfront gated complex with pools, gym and direct beach access','185 m² of terraces, rare at this price','Comparable renovated penthouse in the same complex is asking €5m'],
+     risks:['Community fees are high (€1,150/month)','Renovation scope not yet surveyed']},
+    {id:'hill-club',name:'Villa, Marbella Hill Club',area:'Golden Mile, next to Sierra Blanca',kind:'flip',label:'Value-add',img:'media/projects/hill-club.jpg',imgAlt:'Villa at Marbella Hill Club needing renovation, with private pool',
+     facts:['4 bedrooms','3 bathrooms','292 m² built','575 m² plot','Private pool','Gated'],
+     price:1250000,priceSrc:'L',works:511000,worksSrc:'E',worksNote:'Est. €1,750/m² (our average €1,500–€2,000/m²)',cont:.1,months:12,
+     sale:2900000,saleSrc:'T',saleNote:'About €10,000/m² renovated, in line with local comparables',saleRange:[2200000,3400000],worksRange:[400000,1100000],
+     why:['Gated community beside Sierra Blanca, minutes from the Golden Mile','Needs full renovation, which is where the value is','Renovated homes here achieve around €10,000/m²'],
+     risks:['Renovation budget is the biggest cost line; a high-end finish at €3,000/m² would cut the return','Semi-detached, which limits the buyer pool slightly']},
+    {id:'courtyard',name:'Courtyard villa',area:'Golf Valley, Nueva Andalucía',kind:'flip',label:'Value-add',img:'media/projects/courtyard.jpg',imgAlt:'Andalusian villa with pool and La Concha mountain view',
+     facts:['5 bedrooms','4 bathrooms','300 m² built','1,170 m² plot','Pool','Garage','Sea & La Concha views'],
+     price:1895000,priceSrc:'L',works:525000,worksSrc:'E',worksNote:'Est. €1,750/m² (our average €1,500–€2,000/m²)',cont:.1,months:12,
+     sale:3000000,saleSrc:'E',saleNote:'Est. about €10,000/m² renovated in the Golf Valley',saleRange:[2500000,4500000],worksRange:[300000,1500000],
+     why:['Large 1,170 m² plot in the heart of the Golf Valley','Open views to La Concha and the sea','Direct with the owner'],
+     risks:['1970s construction; a survey will decide between renovation and rebuild']},
+    {id:'maestranza',name:'Apartment, La Maestranza',area:'Nueva Andalucía, 8 min walk to Puerto Banús',kind:'let',label:'Buy & let',img:'media/projects/maestranza.jpg',imgAlt:'Ground-floor apartment terrace in La Maestranza',
+     facts:['2 bedrooms, 3rd possible','2 bathrooms','98 m² built','15 m² terrace','Tourist licence allowed'],
+     price:395000,priceSrc:'L',works:50000,worksSrc:'E',worksNote:'Light refurbishment, max €50k',cont:.1,
+     rent:4170,rentSrc:'T',rentNote:'About €50,000 a year: holiday lets in summer, long-term lets from autumn to spring, 80–90% occupancy',letCost:.33,letNote:'Running costs 33% of rent: our 20% management fee, community fees (€1,800/yr), IBI, insurance, cleaning and upkeep',target:.06,rentRange:[2500,6000],worksRange:[20000,100000],
+     why:['About €50,000 a year in rent by combining summer holiday lets with long-term lets from autumn to spring','The community allows holiday-rental licences, which most in the area do not','80–90% average occupancy for this area','Walk to Puerto Banús, shops, restaurants and the beach; room to add a third bedroom'],
+     risks:['Summer income depends on the holiday-rental licence; check the regional rules before buying','Short-stay lets now carry VAT; confirm the tax treatment with an adviser']},
+    {id:'epic',name:'Branded-residence apartment',area:'Golden Mile',kind:'let',label:'Buy & let',img:null,
+     facts:['Let and income-producing','Branded residence'],
+     price:2500000,priceSrc:'L',works:0,worksSrc:'L',worksNote:'Already let, no works',cont:0,
+     rent:15000,rentSrc:'L',letCost:.12,target:.05,rentRange:[9000,20000],worksRange:[0,100000],
+     why:['Already let at €15,000/month, a 7.2% gross yield on the price','Income from day one'],
+     risks:['Single tenant; check the lease length and break clauses']},
+    {id:'verano',name:'Villa Verano',area:'Balcones de Sierra Blanca, Golden Mile',kind:'let',label:'Buy & let',img:'media/projects/verano.jpg',imgAlt:'Renovated single-level villa with heated pool and sea views',
+     facts:['3 bedrooms','Recently renovated','Heated pool','Sea views','Garage'],
+     price:1795000,priceSrc:'L',works:0,worksSrc:'L',worksNote:'Renovated, no works',cont:0,
+     rent:8000,rentSrc:'E',letCost:.15,target:.05,rentRange:[5000,14000],worksRange:[0,100000],
+     why:['Renovated to a high standard, so it can be let straight away','Sea views in a quiet cul-de-sac in Sierra Blanca'],
+     risks:['Rental level to be confirmed with local letting agents']}
+  ];
+
+  function eur(v){return (v<0?'−':'')+'€'+Math.round(Math.abs(v)).toLocaleString('en-GB')}
+  function eurM(v){var a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+'€'+(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'m':s+'€'+Math.round(a/1000)+'k'}
+  function pct(v,d){return (v*100).toFixed(d==null?1:d)+'%'}
+  function srcTag(s){return s==='E'?'<span class="src est">Est.</span>':s==='T'?'<span class="src tgt">Target</span>':s==='Q'?'<span class="src q">Quote</span>':'<span class="src">Listing</span>'}
+
+  function calc(p,o){
+    o=o||{};var price=p.price,works=o.works!=null?o.works:p.works,months=(p.months||0)+(o.addMonths||0);
+    var r={itp:price*A.itp,legal:price*A.legal,works:works,cont:works*p.cont};
+    if(p.kind==='flip'){
+      r.hold=price*A.holdPm*months;r.months=months;
+      r.total=price+r.itp+r.legal+r.works+r.cont+r.hold;
+      r.breakeven=r.total/(1-A.sellFee);r.need20=r.total*1.2/(1-A.sellFee);
+      var sale=o.sale!=null?o.sale:p.sale;
+      if(sale!=null){r.sale=sale*(o.saleMul||1);r.fee=r.sale*A.sellFee;r.profit=r.sale-r.fee-r.total;r.roi=r.profit/r.total;r.ann=Math.pow(1+r.roi,12/months)-1}
+    }else{
+      r.total=price+r.itp+r.legal+r.works+r.cont;
+      r.needRent=r.total*p.target/(1-p.letCost)/12;
+      var rent=o.rent!=null?o.rent:p.rent;
+      if(rent!=null){r.rent=rent;r.gross=rent*12;r.costs=r.gross*p.letCost;r.net=r.gross-r.costs;r.netYield=r.net/r.total;r.grossYield=r.gross/price}
+    }
+    return r;
+  }
+  function share(r){var pref=Math.min(Math.max(r.profit,0),r.total*.06*r.months/12),rest=Math.max(r.profit-pref,0);return {pref:pref,inv:pref+rest*.7,sl:rest*.3}}
+  function verdict(p,r){
+    if(p.kind==='flip'){if(r.roi==null)return['v-open','Sale price to set'];if(r.roi>=.2)return['v-strong','Strong'];if(r.roi>=.12)return['v-solid','Solid'];return['v-thin',r.roi<0?'Loss':'Thin']}
+    if(r.netYield==null)return['v-open','Rent to confirm'];if(r.netYield>=.06)return['v-strong','Strong'];if(r.netYield>=.045)return['v-solid','Solid'];return['v-thin','Thin'];
+  }
+  function metrics(p,r){
+    if(p.kind==='flip'){
+      return r.roi!=null
+        ?[['Price',eurM(p.price)],['Renovation',eurM(r.works+r.cont)],['All-in',eurM(r.total)],['Profit',eurM(r.profit),1],['Return on cost',pct(r.roi),1]].concat(p.big?[['Yield / yr',pct(r.ann),1]]:[])
+        :[['Price',eurM(p.price)],['All-in',eurM(r.total)],['Break-even sale',eurM(r.breakeven)],['Sale for 20%',eurM(r.need20),1]];
+    }
+    return r.netYield!=null
+      ?[['Price',eurM(p.price)],['Renovation',r.works?eurM(r.works+r.cont):'None'],['All-in',eurM(r.total)],['Rent / yr',eurM(r.gross)],['Gross yield',pct(r.grossYield)],['Net yield',pct(r.netYield),1]]
+      :[['Price',eurM(p.price)],['All-in',eurM(r.total)],['Rent needed',eur(r.needRent)+'/mo'],['For net yield',pct(p.target,0),1]];
+  }
+  function card(p){
+    var r=calc(p),v=verdict(p,r);
+    var img=p.img?'<img src="'+p.img+'" alt="'+p.imgAlt+'" loading="lazy">':'';
+    return '<button class="pcard" data-id="'+p.id+'" data-kind="'+p.kind+'" aria-label="Open the business case for '+p.name+', '+p.area+'">'+
+      '<div class="ph-img">'+img+'<div class="tags"><span class="tag-pill">'+p.label+'</span><span class="verdict '+v[0]+'">'+v[1]+'</span></div></div>'+
+      '<div class="pc-body"><div><h3>'+p.name+'</h3><p class="loc">'+p.area+'</p></div>'+
+      '<div class="facts">'+p.facts.slice(0,p.featured?9:4).map(function(f){return '<span>'+f+'</span>'}).join('')+'</div>'+
+      '<div class="metrics m6">'+metrics(p,r).map(function(m,i,a){return '<div'+(a.length===5&&i===4?' style="grid-column:span 2"':'')+'><small>'+m[0]+'</small><b'+(m[2]?' class="hi"':'')+'>'+m[1]+'</b></div>'}).join('')+'</div>'+
+      '<span class="open">Open business case <i>→</i></span></div></button>';
+  }
+  var feat=document.getElementById('featured'),grid=document.getElementById('pgrid');
+  feat.innerHTML=P.filter(function(p){return p.featured}).map(card).join('');
+  grid.innerHTML=P.filter(function(p){return !p.featured}).map(card).join('');
+  [].forEach.call(document.querySelectorAll('.pgrid img,.feat img'),function(i){i.addEventListener('error',function(){i.remove()})});
+
+  // filters
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  chips.forEach(function(c){c.addEventListener('click',function(){chips.forEach(function(x){x.setAttribute('aria-pressed',x===c)});var f=c.dataset.f;[].forEach.call(grid.children,function(el){el.hidden=!(f==='all'||el.dataset.kind===f)})})});
+
+  // case dialog
+  var dlg=document.getElementById('case'),hero=document.getElementById('case-hero'),body=document.getElementById('case-body');
+  function row(label,val,src,sub,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+label+(src?srcTag(src):'')+(sub?'<small>'+sub+'</small>':'')+'</td><td class="v">'+val+'</td></tr>'}
+  function open(p){
+    var st={works:p.works,sale:p.sale,rent:p.rent};
+    hero.innerHTML=(p.img?'<img src="'+p.img+'" alt="'+p.imgAlt+'">':'')+'<div class="t"><span class="tag-pill" style="justify-self:start">'+p.label+' · '+p.area+'</span><h3 id="case-title">'+p.name+'</h3></div>';
+    function render(){
+      var r=calc(p,st),v=verdict(p,r),h='';
+      h+='<div class="case-top"><div style="display:grid;gap:1rem"><div class="facts">'+p.facts.map(function(f){return '<span>'+f+'</span>'}).join('')+'</div>';
+      if(p.kind==='flip'){
+        h+='<div class="big-metrics">'+
+          (r.roi!=null
+            ?'<div class="bm"><small>Profit</small><b>'+eur(r.profit)+'</b><span>project profit before our share and tax · you keep about '+eurM(share(r).inv)+'</span></div><div class="bm"><small>Return on cost</small><b>'+pct(r.roi)+'</b><span>'+(p.big?pct(r.ann)+' a year over '+r.months+' months':'over '+r.months+' months')+'</span></div>'
+            :'<div class="bm"><small>Break-even sale</small><b>'+eurM(r.breakeven)+'</b><span>covers every cost and fee</span></div><div class="bm"><small>Sale for a 20% return</small><b>'+eurM(r.need20)+'</b><span>'+(p.facts[2]&&/m² built/.test(p.facts.join())?'':'')+'set the sale price below to test</span></div>')+
+          '<div class="bm"><small>All-in cost</small><b>'+eurM(r.total)+'</b><span>price, taxes, works and holding</span></div>'+
+          '<div class="bm"><small>Verdict</small><b style="font-size:1.6rem"><span class="verdict '+v[0]+'">'+v[1]+'</span></b><span>Strong ≥ 20% · Solid ≥ 12%</span></div></div>';
+      }else{
+        h+='<div class="big-metrics">'+
+          (r.netYield!=null
+            ?'<div class="bm"><small>Net yield</small><b>'+pct(r.netYield)+'</b><span>after running costs, before tax and debt</span></div><div class="bm"><small>Net income / year</small><b>'+eur(r.net)+'</b><span>'+eur(r.gross)+' gross rent</span></div>'
+            :'<div class="bm"><small>Rent needed</small><b>'+eur(r.needRent)+'</b><span>per month for a '+pct(p.target,0)+' net yield</span></div><div class="bm"><small>Set the rent</small><b>—</b><span>use the slider to test a rent</span></div>')+
+          '<div class="bm"><small>All-in invested</small><b>'+eurM(r.total)+'</b><span>price, taxes, legal and works</span></div>'+
+          '<div class="bm"><small>Verdict</small><b style="font-size:1.6rem"><span class="verdict '+v[0]+'">'+v[1]+'</span></b><span>Strong ≥ 6% net · Solid ≥ 4.5%</span></div></div>';
+      }
+      h+='</div><div class="sliders"><h4 style="margin:0">Test the numbers</h4>';
+      if(p.kind==='flip'){
+        var sv=st.sale!=null?st.sale:Math.round(r.need20/5000)*5000;
+        h+='<div class="sl"><div class="row"><label for="s-sale">Sale price</label><b>'+(st.sale!=null?eur(st.sale):'Not set')+'</b></div><input id="s-sale" type="range" min="'+p.saleRange[0]+'" max="'+p.saleRange[1]+'" step="25000" value="'+sv+'"><div class="hint">'+p.saleNote+'</div></div>';
+      }else{
+        var rv=st.rent!=null?st.rent:Math.round(r.needRent/100)*100;
+        h+='<div class="sl"><div class="row"><label for="s-rent">Rent per month</label><b>'+(st.rent!=null?eur(st.rent):'Not set')+'</b></div><input id="s-rent" type="range" min="'+p.rentRange[0]+'" max="'+p.rentRange[1]+'" step="100" value="'+rv+'"><div class="hint">'+(p.rentNote?p.rentNote+'. ':'')+(p.letNote||'Running costs assumed at '+pct(p.letCost,0)+' of rent ('+(p.letCost>.2?'holiday letting':'long-term letting')+')')+'</div></div>';
+      }
+      h+='<div class="sl"><div class="row"><label for="s-works">Works budget</label><b>'+eur(st.works)+'</b></div><input id="s-works" type="range" min="'+p.worksRange[0]+'" max="'+p.worksRange[1]+'" step="10000" value="'+st.works+'"><div class="hint">'+p.worksNote+'</div></div>'+
+        '<button type="button" class="chip" id="s-reset" style="justify-self:start;background:var(--sand-2)">Reset to our case</button></div></div>';
+
+      // ledger
+      h+='<div class="two"><div class="ledger"><h4>Cost build-up</h4><div class="tscroll"><table>'+
+        row('Purchase price',eur(p.price),p.priceSrc)+row('Transfer tax (ITP) 7%',eur(r.itp))+row('Legal, notary and registry 1.5%',eur(r.legal))+
+        (st.works?row('Works',eur(r.works),st.works===p.works?p.worksSrc:'E',p.worksNote):'')+(r.cont?row('Contingency 10% of works',eur(r.cont)):'')+
+        (p.kind==='flip'?row('Holding and project management',eur(r.hold),null,r.months+' months at 0.4% of price per month'):'')+
+        row(p.kind==='flip'?'All-in cost':'All-in invested',eur(r.total),null,null,'total')+'</table></div>';
+      if(p.kind==='flip'&&r.roi!=null){
+        h+='<h4 style="margin-top:1.6rem">On sale</h4><div class="tscroll"><table>'+row('Sale price',eur(r.sale),st.sale===p.sale?p.saleSrc:'E')+row('Agency fees 5%','−'+eur(r.fee))+row('All-in cost','−'+eur(r.total))+row('Project profit',eur(r.profit),null,null,'total')+'</table></div>';
+        var sh=share(r);h+='<h4 style="margin-top:1.6rem">What you keep</h4><div class="tscroll"><table>'+row('Your capital back first',eur(r.total))+row('Priority return 6% a year',eur(sh.pref),null,r.months+' months on the all-in cost')+row('Your 70% of the remaining profit',eur(sh.inv-sh.pref))+row('Southline’s 30%, paid last','−'+eur(sh.sl))+row('Your profit before tax',eur(sh.inv),null,pct(sh.inv/r.total)+' on your capital','total')+'</table></div>';
+      }
+      if(p.kind==='let'&&r.netYield!=null){
+        h+='<h4 style="margin-top:1.6rem">One year of rent</h4><div class="tscroll"><table>'+row('Gross rent',eur(r.gross),st.rent===p.rent?p.rentSrc:'E')+row('Running costs '+pct(p.letCost,0),'−'+eur(r.costs))+row('Net income before tax and debt',eur(r.net),null,null,'total')+'</table></div>';
+      }
+      h+='</div><div style="display:grid;gap:1.4rem;align-content:start">';
+      if(p.kind==='flip'&&r.roi!=null){
+        var w=[['Our case',calc(p,st)],['Sale 10% lower',calc(p,{works:st.works,sale:st.sale,saleMul:.9})],['Works 15% over',calc(p,{works:st.works*1.15,sale:st.sale})],['6 months longer',calc(p,{works:st.works,sale:st.sale,addMonths:6})]];
+        h+='<div><h4>What if</h4><div class="tscroll"><table class="whatif"><tr><th>Scenario</th><th>Profit</th><th>Return</th></tr>'+w.map(function(x){return '<tr><td>'+x[0]+'</td><td class="v '+(x[1].profit<0?'neg':'')+'">'+eur(x[1].profit)+'</td><td class="v">'+pct(x[1].roi)+'</td></tr>'}).join('')+'</table></div></div>';
+      }
+      h+='<div><h4>Why it works</h4><ul class="pts">'+p.why.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+        '<div><h4>What to watch</h4><ul class="pts risk">'+p.risks.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div></div></div>';
+      h+='<div class="case-cta"><p>Want the full investment file, floor plans and quotes? We’ll send everything and walk you through the numbers on a 20-minute call.</p><a class="btn btn-gold" href="#contact" id="case-go">Request the investment file <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>'+
+        '<p class="note">Returns are before tax. Non-resident sellers pay 19% tax on the gain, and the buyer withholds 3% of the price on account. Illustrative business case, not a forecast or an offer. Asking price from the listing agent. Taxes depend on the buyer and the property; take independent tax and legal advice.</p>';
+      body.innerHTML=h;
+      var s=body.querySelector('#s-sale'),rr=body.querySelector('#s-rent'),wk=body.querySelector('#s-works');
+      if(s)s.addEventListener('input',function(){st.sale=+s.value;render();body.querySelector('#s-sale').focus()});
+      if(rr)rr.addEventListener('input',function(){st.rent=+rr.value;render();body.querySelector('#s-rent').focus()});
+      wk.addEventListener('input',function(){st.works=+wk.value;render();body.querySelector('#s-works').focus()});
+      body.querySelector('#s-reset').addEventListener('click',function(){st={works:p.works,sale:p.sale,rent:p.rent};render()});
+      body.querySelector('#case-go').addEventListener('click',function(){dlg.close();var m=document.getElementById('f-msg');if(m&&!m.value)m.value='I’d like the investment file for: '+p.name+', '+p.area+'.'});
+    }
+    render();
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+    dlg.scrollTop=0;
+  }
+  var mc=document.getElementById('more-count');if(mc)mc.textContent=P.filter(function(p){return !p.featured}).length+' more projects';
+  [].forEach.call(document.querySelectorAll('.ex[data-ex]'),function(el){var p=P.filter(function(x){return x.id===el.dataset.ex})[0];if(!p)return;var r=calc(p);
+    var nums=p.kind==='flip'?[['Price',eurM(p.price)],['Works',eurM(r.works+r.cont)],['Target sale',eurM(r.sale)],['Profit',eurM(r.profit)],['Return',pct(r.roi)]]:[['Price',eurM(p.price)],['All-in',eurM(r.total)],['Rent / yr',eurM(r.gross)],['Net income',eurM(r.net)],['Net yield',pct(r.netYield)]];
+    el.innerHTML='<button type="button" class="ex-btn" data-open="'+p.id+'">'+(p.img?'<img src="'+p.img+'" alt="" loading="lazy">':'')+'<span class="ex-t"><small>Example on our desk</small><b>'+p.name+'</b><em>'+p.area+'</em></span><span class="ex-n">'+nums.map(function(n,i){return '<span'+(i===nums.length-1?' class="hi"':'')+'><small>'+n[0]+'</small>'+n[1]+'</span>'}).join('')+'</span><span class="ex-go">Open the business case →</span></button>'});
+  var pages=[].slice.call(document.querySelectorAll('section.page'));
+  function route(){var id=location.hash.slice(1),pg=pages.filter(function(x){return x.id===id})[0];document.body.classList.toggle('sub',!!pg);pages.forEach(function(x){x.hidden=x!==pg});
+    document.body.classList.remove('menu-open');var mb=document.getElementById('menubtn');if(mb)mb.setAttribute('aria-expanded','false');
+    [].forEach.call(document.querySelectorAll('nav.main a'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id&&!!pg)});
+    if(pg){window.scrollTo(0,0)}else if(id==='top'){window.scrollTo(0,0)}else if(location.hash.length>1){var t=document.getElementById(location.hash.slice(1));if(t)requestAnimationFrame(function(){t.scrollIntoView()})}}
+  window.addEventListener('hashchange',route);route();
+  // ===== v10 motion =====
+  (function(){
+    var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo(0,0);
+    var veil=document.getElementById('veil');
+    function lift(){document.documentElement.classList.remove('veiled');if(!veil||veil.classList.contains('up'))return;veil.classList.add('up');setTimeout(function(){veil.style.display='none'},1200)}
+    if(still||!veil){document.documentElement.classList.remove('veiled');if(veil)veil.style.display='none'}else{var t0=Date.now();var go=function(){setTimeout(lift,Math.max(0,1300-(Date.now()-t0)))};if(document.readyState==='complete')go();else addEventListener('load',go);setTimeout(lift,3000)}
+    addEventListener('load',function(){if(!location.hash)window.scrollTo(0,0)});
+    // reveals
+    if(!still&&'IntersectionObserver' in window){
+      var sel='.sec-head h2,.page h1,.page h2,.contact h2';
+      var groups='.sec-head>p,.pcard,.pill,.frame,.flow li,.gcard,.mstats>div,.why-grid>div,.protect>div,.values>div,.legalbox>div,.paid .pc,.faq details,.cta-band,.explore,.report,.team .person,.ex-btn,.next3 li,.strategy,.marquee';
+      var io2=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var t=en.target;(t.__rvh||[]).concat(t).forEach(function(x){x.classList.add('rv-in')});io2.unobserve(t)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+      function arm(root){[].forEach.call(root.querySelectorAll(sel),function(el){if(el.hasAttribute('data-rv')||el.closest('.hero,dialog'))return;el.setAttribute('data-rv','h');var par=el.parentNode;(par.__rvh=par.__rvh||[]).push(el);io2.observe(par)});
+        [].forEach.call(root.querySelectorAll(groups),function(el){if(el.hasAttribute('data-rv')||el.closest('.hero,dialog'))return;var sib=[].filter.call(el.parentNode.children,function(c){return c.matches(groups)}),i=sib.indexOf(el);el.style.setProperty('--rd',(Math.min(i,6)*0.08)+'s');el.setAttribute('data-rv','');io2.observe(el)})}
+      document.documentElement.classList.add('rv-on');arm(document);
+      window.__arm=arm;
+      new MutationObserver(function(){arm(document)}).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+    }
+    // page swap effect on route change
+    var lastPage=document.body.classList.contains('sub')?location.hash:'';
+    addEventListener('hashchange',function(){var isPage=document.body.classList.contains('sub'),key=isPage?location.hash:'';if(still||key===lastPage){lastPage=key;return}lastPage=key;var b=document.body;b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap');setTimeout(function(){b.classList.remove('swap')},950)});
+    // cursor + card tilt (desktop only)
+    if(!still&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+      var c=document.createElement('div');c.className='cur';var d=document.createElement('div');d.className='cur-dot';document.body.appendChild(c);document.body.appendChild(d);
+      var mx=-100,my=-100,cx=-100,cy=-100;
+      addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;d.style.transform='translate('+mx+'px,'+my+'px)';c.classList.add('on');d.classList.add('on');var t=e.target.closest&&e.target.closest('a,button,summary,select,label,.pcard');c.classList.toggle('big',!!t)},{passive:true});
+      document.addEventListener('mouseleave',function(){c.classList.remove('on');d.classList.remove('on')});
+      (function loop(){cx+=(mx-cx)*.18;cy+=(my-cy)*.18;c.style.transform='translate('+cx+'px,'+cy+'px)';requestAnimationFrame(loop)})();
+      function tiltable(root){[].forEach.call(root.querySelectorAll('.pcard'),function(el){if(el.__t)return;el.__t=1;var g=document.createElement('span');g.className='glare';el.appendChild(g);
+        el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.classList.add('tilt');el.style.setProperty('--ry',((x-.5)*6)+'deg');el.style.setProperty('--rx',((.5-y)*5)+'deg');el.style.setProperty('--gx',x*100+'%');el.style.setProperty('--gy',y*100+'%')});
+        el.addEventListener('mouseleave',function(){el.classList.remove('tilt');el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')})})}
+      tiltable(document);new MutationObserver(function(){tiltable(document)}).observe(document.body,{childList:true,subtree:true});
+    }
+  })();
+
+  var mbtn=document.getElementById('menubtn');mbtn.addEventListener('click',function(){var o=document.body.classList.toggle('menu-open');mbtn.setAttribute('aria-expanded',o)});
+  [].forEach.call(document.querySelectorAll('nav.main a'),function(a){a.addEventListener('click',function(){document.body.classList.remove('menu-open');mbtn.setAttribute('aria-expanded','false')})});
+  [].forEach.call(document.querySelectorAll('[data-ask]'),function(b){b.addEventListener('click',function(){[].forEach.call(document.querySelectorAll('[data-ask]'),function(x){x.setAttribute('aria-pressed',x===b)});document.getElementById('f-ask').value=b.dataset.ask;document.getElementById('f-submit-t').textContent=b.dataset.btn})});
+  document.addEventListener('click',function(e){var o=e.target.closest('[data-open]');if(o){var q=P.filter(function(x){return x.id===o.dataset.open})[0];if(q)open(q);return}});
+  document.addEventListener('click',function(e){var c=e.target.closest('.pcard');if(c){var p=P.filter(function(x){return x.id===c.dataset.id})[0];if(p)open(p)}});
+  document.getElementById('case-close').addEventListener('click',function(){dlg.close()});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+})();
+</script>
+
