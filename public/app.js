@@ -467,9 +467,33 @@ function flush(id){
   inflight[id]=(inflight[id]||0)+1;
   var done=function(){inflight[id]--;if(!inflight[id]&&!waiting[id])pending[id]=false};
   chains[id]=(chains[id]||Promise.resolve()).then(function(){if(!projects[id])return;return db.collection("projects").doc(id).set(data)})
-   .then(function(){base[id]=JSON.parse(JSON.stringify(data));done();if(sel===id&&!pending[id])setState("Saved","ok")},function(e){done();throw e})
-   .catch(function(e){if(sel===id)setState("Could not save: "+((e&&e.message)||"try again"))});
+   .then(function(){base[id]=JSON.parse(JSON.stringify(data));done();if(sel===id&&!pending[id])showSync()},function(e){done();throw e})
+   .catch(function(){if(sel===id)showSync()});
 }
+/* one honest save status for the whole app: saved, saving, or waiting (kept on this device until it uploads) */
+function showSync(){
+  var st=B&&B.sync?B.sync():{waiting:0},bar=$("syncbar");
+  var anyPending=Object.keys(pending).some(function(k){return pending[k]});
+  if(st.signedOut){setState("Kept on this device. Sign in to save","");}
+  else if(st.waiting&&st.error){setState("Kept on this device. Upload will retry","");}
+  else if(st.waiting||anyPending){setState("Saving…","busy")}
+  else if(projects[sel]&&db)setState("Saved","ok");
+  if(!bar)return;
+  var show=!!(st.signedOut||(st.waiting&&st.error));
+  if(show){
+    var n=st.waiting, what=n===1?"1 change":n+" changes";
+    bar.innerHTML='<span><b>'+(st.signedOut?"Not saved yet: your sign-in has run out.":"Not saved yet: the database can't be reached.")+'</b> '+esc(what)+' kept safely on this device'+(st.signedOut?'. Sign in again and '+(n===1?'it':'they')+' will save.':' and will upload automatically.')+(st.error&&!st.signedOut?' <small>('+esc(st.error)+')</small>':'')+'</span>'+
+      '<button type="button" class="btn btn-gold btn-sm" id="syncGo">'+(st.signedOut?"Sign in":"Try now")+'</button>';
+    $("syncGo").onclick=function(){if(st.signedOut){gate("login","Sign in again to save your changes. Nothing you entered has been lost.")}else{B.saveNow()}};
+  }
+  bar.classList.toggle("on",show);
+}
+addEventListener("southline:sync",function(){showSync()});
+addEventListener("southline:signedout",function(){if(booted&&!recovering)gate("login","Your sign-in ran out. Sign in again and your changes will save. Nothing you entered has been lost.")});
+/* save typing straight away when the app goes to the background or is closed */
+function flushAll(){Object.keys(timers).forEach(function(id){if(waiting[id]){clearTimeout(timers[id]);waiting[id]=false;flush(id)}})}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushAll()});
+addEventListener("pagehide",flushAll);
 function saveTax(){if(db)db.doc("settings/assumptions").set({corpTaxPct:taxPct}).catch(function(){})}
 function createProject(){
   var p=Object.assign({},DEFAULTS,{sellPct:COSTS.sellPct,photos:[],manual:{},createdAt:Date.now(),createdBy:me||"",portfolioId:curPort!=="all"&&portfolios[curPort]?curPort:"",portfolioIds:curPort!=="all"&&portfolios[curPort]?[curPort]:[]});
@@ -579,7 +603,7 @@ $("ports").addEventListener("click",function(e){
 function createPortfolio(name,quiet){
   var id=db?db.collection("portfolios").doc().id:("lp-"+Date.now());
   portfolios[id]={name:name,createdAt:Date.now(),createdBy:me||""};sortPorts();curPort=id;lsSet("sl.port",id);
-  if(db)db.collection("portfolios").doc(id).set(portfolios[id]).catch(function(){toast("Could not save the portfolio")});
+  if(db)db.collection("portfolios").doc(id).set(portfolios[id]).catch(function(){showSync()});
   if(!quiet)toast("Portfolio created. Add projects to it with the folder button on each project.");
   refreshPortSelect();return id;
 }
@@ -795,7 +819,7 @@ $("gForm").addEventListener("submit",function(ev){
   if(mode==="forgot"){B.resetPassword(em).then(function(){done();gate("login","Check your email for the reset link. Open it, set a new password, then sign in here.")}).catch(function(e){done();gate("forgot",friendly(e))});return}
   if(mode==="recover"){if(pw.length<8){done();gate("recover","The password needs at least 8 characters.");return}
     B.newPassword(pw).then(function(){done();recovering=false;inviting=false;history.replaceState(null,"",location.pathname);$("gate").hidden=true;boot()}).catch(function(e){done();gate("recover",friendly(e))});return}
-  B.signIn(em,pw,$("gKeep").checked).then(function(){done();$("gPw").value="";$("gate").hidden=true;boot()}).catch(function(e){done();gate("login",friendly(e))});
+  B.signIn(em,pw,$("gKeep").checked).then(function(){done();$("gPw").value="";$("gate").hidden=true;if(booted){B.resync();toast("Signed in. Saving your changes now.")}else boot()}).catch(function(e){done();gate("login",friendly(e))});
 });
 
 var booted=false;
@@ -804,7 +828,7 @@ function boot(){
   setTimeout(function(){try{dispatchEvent(new Event("southline:signedin"))}catch(_){}},0);
   me=B.name();if(PEOPLE.indexOf(me)<0)me=null;
   db=B.db;assets=B.assets;downloads=B.downloads;
-  renderWho();renderSheet();
+  renderWho();renderSheet();showSync();if(B.saveNow)B.saveNow();
   var t=setTimeout(function(){if(!loaded){loaded=true;var l=$("list");if(l&&!order.length)l.innerHTML='<p class="empty glass">Projects are taking a while to load. This list fills in as soon as they arrive.</p>'}},10000);
   db.doc("settings/assumptions").get().then(function(s){var d=s.exists&&s.data();if(d&&isFinite(d.corpTaxPct)){taxPct=d.corpTaxPct;var tr=$("taxRange"),ti=$("taxIn");if(tr){tr.value=Math.min(40,taxPct);ti.value=taxPct}renderResults();renderList()}}).catch(function(){});
   db.collection("portfolios").onSnapshot(function(snap){

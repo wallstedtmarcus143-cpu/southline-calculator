@@ -526,3 +526,10 @@ body{min-height:100dvh}
 .pm-new input{flex:1;min-width:0;font:500 1rem var(--f-body);border:1px solid var(--stroke-2);border-radius:999px;background:rgba(1,12,24,.45);color:var(--fg);padding:.5rem .9rem}
 .pm-add{border:0;border-radius:999px;background:var(--gold);color:var(--navy-900);font:600 .85rem var(--f-body);padding:.5rem 1rem}
 .pm-empty,.pm-f{font-size:.8rem;color:var(--fg-3);margin:.4rem .5rem}
+/* save status bar: shown only when changes are waiting on this device */
+.syncbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:.9rem;background:var(--navy-700);border:1px solid rgba(198,162,107,.5);border-radius:20px;padding:.7rem .7rem .7rem 1.1rem;z-index:90;transition:all .35s var(--ease);box-shadow:0 20px 40px -10px rgba(0,0,0,.7);width:max-content;max-width:min(640px,calc(100% - 32px));font-size:.86rem;line-height:1.4;color:var(--fg)}
+.syncbar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.syncbar b{color:var(--gold-hi);font-weight:600}
+.syncbar small{color:var(--fg-3)}
+.syncbar .btn{flex:none;justify-content:center}
+@media (max-width:520px){.syncbar{flex-direction:column;align-items:stretch;gap:.6rem}}

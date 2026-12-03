@@ -49,10 +49,27 @@ function emit(col){
    empty list, not an error), an empty answer where there was data is checked again before it is
    believed, and a failed load keeps the last data and tries again a little later. */
 function rawFetch(col){
-  return sb.auth.getSession().then(function(){
+  return ensureSession().then(function(){
     return sb.from("docs").select("id,data").eq("collection",col);
   }).then(function(r){if(r.error)throw r.error;var m={};(r.data||[]).forEach(function(row){m[row.id]=row.data||{}});return m});
 }
+/* What the server sends can be older than what this device just saved (a load that started before the
+   save, or a live update that arrives late). Changes made here win until the server has caught up,
+   and changes still waiting in the outbox are always shown. */
+function overlay(col,m){
+  Object.keys(recent).forEach(function(key){
+    var r=recent[key];if(r.col!==col)return;
+    if(Date.now()-r.t>10*60*1000){delete recent[key];return}
+    var srv=m[r.id];
+    if(r.gone){delete m[r.id];return}
+    if(!srv||stamp(srv)<stamp(r.data))m[r.id]=r.data;
+    else delete recent[key];
+  });
+  outboxList().forEach(function(o){if(o.col===col)m[o.id]=o.data});
+  Object.keys(gone).forEach(function(key){var g=gone[key];if(g.col===col)delete m[g.id]});
+  return m;
+}
+function stamp(d){return +(d&&d.updatedAt)||0}
 function fetchCol(col){
   return rawFetch(col).then(function(m){
     var had=cache[col]&&Object.keys(cache[col]).length;
@@ -60,7 +77,7 @@ function fetchCol(col){
       return (sb.auth.refreshSession?sb.auth.refreshSession():Promise.resolve()).catch(function(){}).then(function(){return rawFetch(col)});
     }
     return m;
-  }).then(function(m){cache[col]=m;return m});
+  }).then(function(m){m=overlay(col,m);cache[col]=m;return m});
 }
 function loadCol(col,tries){
   return fetchCol(col).then(function(){emit(col)}).catch(function(e){
@@ -74,7 +91,13 @@ function startChannel(){
   channel=sb.channel("docs-live").on("postgres_changes",{event:"*",schema:"public",table:"docs"},function(ev){
     var row=ev.eventType==="DELETE"?ev.old:ev.new;if(!row||!row.collection)return;
     var col=row.collection;if(!cache[col])return;
-    if(ev.eventType==="DELETE")delete cache[col][row.id];else cache[col][row.id]=row.data||{};
+    var key=col+"/"+row.id;
+    if(ev.eventType==="DELETE"){if(outbox[key])return;delete cache[col][row.id]}
+    else{
+      if(outbox[key]||gone[key])return;
+      var r=recent[key];if(r&&stamp(row.data)<stamp(r.data))return;
+      cache[col][row.id]=row.data||{};
+    }
     emit(col);
   }).subscribe();
 }
@@ -83,20 +106,107 @@ function refreshAll(){
   Object.keys(listeners).forEach(function(col){if((listeners[col]||[]).length)loadCol(col).catch(function(){})});
   if(channel&&channel.state!=="joined"){try{sb.removeChannel(channel)}catch(_){}channel=null;startChannel()}
 }
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sb&&currentUser)refreshAll()});
-addEventListener("online",function(){if(sb&&currentUser)refreshAll()});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sb&&currentUser){refreshAll();drain()}});
+addEventListener("online",function(){if(sb&&currentUser){refreshAll();drain()}});
+
+/* ---------- saving: every change goes to an outbox on this device first ----------
+   A change stays in the outbox (kept in this device's storage, so it survives closing the app)
+   until the database has confirmed it. Failed saves are tried again automatically, and a lapsed
+   sign-in asks you to sign in again instead of failing quietly. */
+var OUTBOX_KEY="southline.outbox", outbox={}, recent={}, gone={}, syncErr="", signedOut=false, draining=false, retryT=null, tries=0;
+try{outbox=JSON.parse((ls()&&ls().getItem(OUTBOX_KEY))||"{}")||{}}catch(_){outbox={}}
+function outboxList(){return Object.keys(outbox).map(function(k){return outbox[k]})}
+function saveOutbox(){try{ls().setItem(OUTBOX_KEY,JSON.stringify(outbox))}catch(_){}}
+function syncState(){return {waiting:Object.keys(outbox).length,error:syncErr,signedOut:signedOut,busy:draining}}
+function announce(){try{dispatchEvent(new CustomEvent("southline:sync",{detail:syncState()}))}catch(_){}}
+/* make sure the sign-in is valid before reading or writing; a lapsed one is renewed, or reported */
+function ensureSession(){
+  return sb.auth.getSession().then(function(r){
+    var s=r&&r.data&&r.data.session;
+    if(s&&s.expires_at&&s.expires_at*1000-Date.now()<60000)return sb.auth.refreshSession().then(function(x){return x&&x.data&&x.data.session});
+    return s;
+  }).then(function(s){
+    if(!s){if(!signedOut){signedOut=true;announce();try{dispatchEvent(new Event("southline:signedout"))}catch(_){}}var e=new Error("Your sign-in has run out. Sign in again to save.");e.code="signed-out";throw e}
+    currentUser=s.user;if(signedOut){signedOut=false;announce()}
+    return s;
+  });
+}
+function authError(e){var c=String(e&&(e.code||"")),m=String(e&&e.message||"");return c==="42501"||c==="PGRST301"||c==="PGRST303"||/row-level security|JWT|not authenticated|permission denied/i.test(m)}
+function sendOne(o){
+  return ensureSession().then(function(){
+    return sb.from("docs").upsert({collection:o.col,id:o.id,data:o.data,updated_by:currentUser&&currentUser.id,updated_at:new Date().toISOString()}).select("id");
+  }).then(function(r){
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.length){var e=new Error("The database did not confirm the save");e.code="unconfirmed";throw e}
+  }).catch(function(e){
+    if(authError(e)&&e.code!=="signed-out"){
+      /* the server refused the sign-in: renew it once and try again */
+      return sb.auth.refreshSession().then(function(x){if(!x||!x.data||!x.data.session)throw e;return sb.from("docs").upsert({collection:o.col,id:o.id,data:o.data,updated_by:x.data.session.user.id,updated_at:new Date().toISOString()}).select("id")}).then(function(r){if(r.error)throw r.error;if(!r.data||!r.data.length)throw e});
+    }
+    throw e;
+  });
+}
+var waiters={};
+function drain(){
+  if(!sb||draining)return Promise.resolve();
+  var list=outboxList().sort(function(a,b){return a.q-b.q});
+  if(!list.length){if(syncErr){syncErr="";announce()}return Promise.resolve()}
+  draining=true;announce();
+  var failed=null;
+  return list.reduce(function(p,o){
+    return p.then(function(){
+      if(failed&&failed.code==="signed-out")return;
+      var key=o.col+"/"+o.id;
+      return sendOne(o).then(function(){
+        if(outbox[key]&&outbox[key].q===o.q){delete outbox[key];saveOutbox()}
+        recent[key]={col:o.col,id:o.id,data:o.data,t:Date.now()};
+        (waiters[key]||[]).filter(function(w){return w.q<=o.q}).forEach(function(w){w.ok()});
+        waiters[key]=(waiters[key]||[]).filter(function(w){return w.q>o.q});
+      },function(e){failed=e;console.warn("Southline save failed",o.col,o.id,e);
+        (waiters[key]||[]).forEach(function(w){w.fail(e)});waiters[key]=[];
+      });
+    });
+  },Promise.resolve()).then(function(){
+    draining=false;
+    if(failed){
+      syncErr=failed.code==="signed-out"?failed.message:((failed&&failed.message)||"Could not reach the database");
+      tries++;clearTimeout(retryT);
+      if(failed.code!=="signed-out")retryT=setTimeout(function(){retryT=null;drain()},[3000,8000,20000,45000,90000][Math.min(tries-1,4)]);
+    } else {syncErr="";tries=0}
+    announce();
+    if(!failed&&Object.keys(outbox).length)return drain();
+  });
+}
+var qn=Date.now();
+function enqueue(col,id,data){
+  var key=col+"/"+id;
+  delete gone[key];
+  outbox[key]={col:col,id:id,data:data,q:++qn};saveOutbox();announce();
+  var q=outbox[key].q;
+  var pr=new Promise(function(ok,fail){(waiters[key]=waiters[key]||[]).push({q:q,ok:ok,fail:fail})});
+  setTimeout(drain,0);
+  return pr;
+}
+/* save straight away when the app goes to the background or is closed */
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&sb&&currentUser)drain()});
+addEventListener("pagehide",function(){if(sb&&currentUser)drain()});
+setInterval(function(){if(sb&&currentUser&&!draining&&!signedOut&&Object.keys(outbox).length&&!retryT)drain()},30000);
 
 function newId(){var a=new Uint8Array(10);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return ("0"+b.toString(36)).slice(-2)}).join("").slice(0,20)}
 function docRef(col,id){
   return {id:id,
     set:function(data){
       var clean=JSON.parse(JSON.stringify(data));
+      if(clean&&typeof clean==="object"&&clean.updatedAt==null)clean.updatedAt=Date.now();
       if(cache[col])cache[col][id]=clean;
-      return sb.from("docs").upsert({collection:col,id:id,data:clean,updated_by:currentUser&&currentUser.id,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error});
+      return enqueue(col,id,clean);
     },
     delete:function(){
+      var key=col+"/"+id;
       if(cache[col])delete cache[col][id];
-      return sb.from("docs").delete().eq("collection",col).eq("id",id).then(function(r){if(r.error)throw r.error});
+      if(outbox[key]){delete outbox[key];saveOutbox();announce()}
+      delete recent[key];gone[key]={col:col,id:id,t:Date.now()};
+      return ensureSession().then(function(){return sb.from("docs").delete().eq("collection",col).eq("id",id)}).then(function(r){if(r.error)throw r.error});
     },
     get:function(){
       return sb.from("docs").select("data").eq("collection",col).eq("id",id).maybeSingle().then(function(r){
@@ -158,28 +268,35 @@ var downloads={
 };
 
 /* ---------- sign in ---------- */
-var currentUser=null;
+var currentUser=null, leaving=false;
 function displayName(u){return u&&u.user_metadata&&u.user_metadata.name||""}
 window.SouthlineBackend={
   configured:configured, linkType:linkType, client:sb, db:db, assets:assets, downloads:downloads, photoUrl:photoUrl,
   user:function(){return currentUser},
+  sync:syncState, saveNow:function(){tries=0;clearTimeout(retryT);retryT=null;return drain()},
+  resync:function(){signedOut=false;syncErr="";tries=0;clearTimeout(retryT);retryT=null;announce();refreshAll();return drain()},
   name:function(){return displayName(currentUser)},
   setName:function(n){return sb.auth.updateUser({data:{name:n}}).then(function(r){if(r.error)throw r.error;currentUser=r.data.user;return n})},
   keep:keep,
   signIn:function(email,pw,keepIn){
     try{ls().setItem("southline.keep",keepIn===false?"0":"1");if(keepIn!==false)ls().setItem("southline.email",email);else ls().removeItem("southline.email")}catch(_){}
     return sb.auth.signInWithPassword({email:email,password:pw}).then(function(r){
-      if(r.error)throw r.error;currentUser=r.data.user;
+      if(r.error)throw r.error;currentUser=r.data.user;signedOut=false;syncErr="";announce();setTimeout(drain,0);
       if(keepIn!==false){
         try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
         try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:email,password:pw})).catch(function(){})}catch(_){}
       }
       return currentUser})},
   savedEmail:function(){try{return ls().getItem("southline.email")||""}catch(_){return ""}},
-  signOut:function(){return sb.auth.signOut().then(function(){location.reload()})},
+  signOut:function(){leaving=true;return drain().catch(function(){}).then(function(){return sb.auth.signOut()}).then(function(){location.reload()})},
   resetPassword:function(email){return sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/"}).then(function(r){if(r.error)throw r.error})},
   newPassword:function(pw){return sb.auth.updateUser({password:pw}).then(function(r){if(r.error)throw r.error;currentUser=r.data.user})},
-  session:function(){return sb.auth.getSession().then(function(r){currentUser=r.data.session?r.data.session.user:null;return currentUser})},
-  onRecovery:function(cb){sb.auth.onAuthStateChange(function(ev,s){if(ev==="PASSWORD_RECOVERY"){currentUser=s&&s.user;cb()}})}
+  session:function(){return sb.auth.getSession().then(function(r){currentUser=r.data.session?r.data.session.user:null;if(currentUser)setTimeout(drain,0);return currentUser})},
+  onRecovery:function(cb){sb.auth.onAuthStateChange(function(ev,s){
+    if(ev==="PASSWORD_RECOVERY"){currentUser=s&&s.user;cb()}
+    /* the sign-in ended without the Sign out button (expired or refused): say so instead of failing quietly */
+    if(ev==="SIGNED_OUT"&&!leaving&&currentUser){signedOut=true;announce();try{dispatchEvent(new Event("southline:signedout"))}catch(_){}}
+    if((ev==="SIGNED_IN"||ev==="TOKEN_REFRESHED")&&s&&s.user){currentUser=s.user;if(signedOut){signedOut=false;syncErr="";announce();drain()}}
+  })}
 };
 })();
