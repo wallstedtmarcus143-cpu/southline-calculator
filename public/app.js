@@ -21,7 +21,7 @@ var FIELDS=[
  {g:"sale",k:"sellPct",l:"Selling costs",s:"Agent 5% + VAT, lawyer, certificates, plusvalía: about 6.5%",u:"%"},
  {g:"sale",k:"months",l:"Project length",s:"Purchase to completed sale",u:"mo"}
 ];
-var DEFAULTS={name:"New project",location:"",status:"Evaluating",portfolioId:"",mapLink:"",geo:null,createdBy:"",updatedBy:"",purchasePrice:0,itpPct:7,legalFees:0,buyFees:0,sizeM2:null,worksM2:1500,renovation:0,professional:0,holding:0,salePrice:null,sellPct:null,months:null,notes:"",photos:[],manual:{}};
+var DEFAULTS={name:"New project",location:"",status:"Evaluating",portfolioId:"",portfolioIds:[],mapLink:"",geo:null,createdBy:"",updatedBy:"",purchasePrice:0,itpPct:7,legalFees:0,buyFees:0,sizeM2:null,worksM2:1500,renovation:0,professional:0,holding:0,salePrice:null,sellPct:null,months:null,notes:"",photos:[],manual:{}};
 /* Estimates filled from the purchase price until someone types their own figure. */
 /* Marbella / Andalucía cost norms (checked December 2026). Every figure stays editable in the sheet.
    Lawyer: usually 1% of the price + 21% VAT. Notary and registry follow official scales that grow
@@ -63,6 +63,11 @@ var PEOPLE=["Marcus","Emma","Yannick"], portfolios={}, portOrder=[];
 function lsGet(k){try{return localStorage.getItem(k)}catch(_){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(_){}}
 var me=null, signedIn=false, B=window.SouthlineBackend;
+/* portfolios last seen on this device: shown straight away while the live list loads, and used to
+   bring back the name of a portfolio if it ever goes missing from the database */
+function cachedPorts(){try{var c=JSON.parse(lsGet("sl.ports")||"{}");return c&&typeof c==="object"?c:{}}catch(_){return {}}}
+(function(){var c=cachedPorts();Object.keys(c).forEach(function(id){if(c[id]&&c[id].name&&!c[id].deleted)portfolios[id]=c[id]})})();
+var portsAll={}, portsLoaded=false, projLoaded=false, restored={};
 var curPort=lsGet("sl.port")||"all", ownerF="all", addingPort=false, renamingPort=false;
 var pending={}, timers={}, chains={}, last={};
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,7 +115,12 @@ function calc(p){
 
 /* ---------- list + summary ---------- */
 function sortOrder(){order=Object.keys(projects).sort(function(a,b){return (projects[b].createdAt||0)-(projects[a].createdAt||0)})}
-function visible(){return order.filter(function(id){var p=projects[id];return (curPort==="all"||p.portfolioId===curPort)&&(ownerF==="all"||p.createdBy===ownerF)})}
+/* a project can sit in several portfolios; portfolioId keeps the first one for older copies of the app */
+function pids(p){var a=Array.isArray(p&&p.portfolioIds)&&p.portfolioIds.length?p.portfolioIds.slice():(p&&p.portfolioId?[p.portfolioId]:[]);return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
+function setPids(p,a){p.portfolioIds=a.slice();p.portfolioId=a[0]||""}
+function inPort(p,pid){return pids(p).indexOf(pid)>=0}
+function portNames(p){return pids(p).filter(function(x){return portfolios[x]}).map(function(x){return portfolios[x].name})}
+function visible(){return order.filter(function(id){var p=projects[id];return (curPort==="all"||inPort(p,curPort))&&(ownerF==="all"||p.createdBy===ownerF)})}
 function renderList(){
   var box=$("list"), vis=visible();
   if(!vis.length){
@@ -125,7 +135,7 @@ function renderList(){
         '<span style="min-width:0;display:block"><span class="nm">'+esc(p.name||"Untitled")+'</span>'+
         '<span class="row2"><span class="chip'+(p.example?' ex':'')+'" data-s="'+esc(st)+'">'+esc(st)+'</span>'+
         '<span class="roi '+(r.sale>0?(r.profit>=0?'pos':'neg'):'')+'">'+(r.sale>0?esc(compact(r.profit))+' · '+esc(pct(r.roi)):'<span style="color:var(--fg-3)">Add sale price</span>')+'</span></span>'+
-        '<span class="row2" style="margin-top:.2rem;justify-content:flex-start;gap:.4rem;font-size:.76rem;color:var(--fg-3)">'+(p.createdBy?'<span class="mini-av" title="Added by '+esc(p.createdBy)+'">'+esc(p.createdBy[0])+'</span>':'')+(p.portfolioId&&portfolios[p.portfolioId]?'<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(portfolios[p.portfolioId].name)+'</span>':'')+'</span>'+
+        '<span class="row2" style="margin-top:.2rem;justify-content:flex-start;gap:.4rem;font-size:.76rem;color:var(--fg-3)">'+(p.createdBy?'<span class="mini-av" title="Added by '+esc(p.createdBy)+'">'+esc(p.createdBy[0])+'</span>':'')+(portNames(p).length?'<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(portNames(p).join(" · "))+'</span>':'')+'</span>'+
         '<span class="pbar" aria-hidden="true"><i class="'+(r.profit<0?'neg':'')+'" style="width:'+w.toFixed(1)+'%"></i></span></span></button>';
     }).join("");
   }
@@ -205,7 +215,7 @@ function renderSheet(){
        '<div class="meta"><input class="pill-in" id="f-location" data-k="location" placeholder="Area, e.g. Las Lomas" aria-label="Location" value="'+esc(p.location)+'">'+
        '<input class="pill-in pin-in" id="f-mapLink" data-k="mapLink" placeholder="Paste the Google Maps pin link or coordinates" aria-label="Google Maps pin" value="'+esc(p.mapLink)+'"></div>'+
        '<div class="meta"><select class="pill-in" id="f-status" data-k="status" aria-label="Status">'+STATUSES.map(function(x){return '<option'+(x===p.status?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'+
-       '<select class="pill-in" id="f-portfolioId" data-k="portfolioId" aria-label="Portfolio">'+portOptions(p.portfolioId)+'</select>'+
+       '<span class="pwrap"><button type="button" class="pill-in pbtn" id="portBtn" aria-haspopup="true" aria-expanded="false">'+portLabel(p)+'</button></span>'+
        '<span class="save" id="saveState" role="status"></span></div>'+
        (p.createdBy?'<span class="tip">Added by '+esc(p.createdBy)+(p.updatedBy&&p.updatedBy!==p.createdBy?' · last edited by '+esc(p.updatedBy):'')+'</span>':'')+
        '</div><div id="mapwin"></div></div>'+
@@ -246,8 +256,8 @@ function renderSheet(){
        '</div>'+
      '</div>'+
    '</div>'+
-   '<div class="foot"><span class="lbl">All figures in euros · before tax unless labelled</span><div class="pacts"><button class="btn btn-ghost btn-sm" type="button" id="expPdf">'+ICON_DL+'Download PDF</button><button class="btn btn-ghost btn-sm" type="button" id="expCsv">'+ICON_DL+'Spreadsheet (CSV)</button><button class="btn btn-danger btn-sm" type="button" id="delBtn">Delete project</button></div></div>';
-  renderPhotos(); renderResults(); renderMap();
+   '<div class="foot"><span class="lbl">All figures in euros · before tax unless labelled</span><div class="pacts"><button class="btn btn-ghost btn-sm" type="button" id="expPdf">'+ICON_DL+'Download PDF</button><button class="btn btn-ghost btn-sm" type="button" id="expCsv">'+ICON_DL+'Spreadsheet (CSV)</button><button class="btn btn-ghost btn-sm" type="button" id="dupBtn">Duplicate project</button><button class="btn btn-danger btn-sm" type="button" id="delBtn">Delete project</button></div></div>';
+  renderPhotos(); renderResults(); renderMap(); var pm=$("portMenu");if(pm)pm.hidden=true;
   s.onclick=(function(ev){var b=ev.target.closest("[data-reset]");if(!b)return;var p2=projects[sel],k=b.getAttribute("data-reset");if(!p2)return;p2.manual=Object.assign({},p2.manual);delete p2.manual[k];var ch=applyAuto(p2);refreshAutoUi(p2,Object.keys(AUTO));renderResults();renderList();queueSave(sel)});
   s.querySelectorAll("[data-k]").forEach(function(el){
     el.addEventListener("input",onEdit);
@@ -265,6 +275,8 @@ function renderSheet(){
   ti.addEventListener("change",function(){setTax(num(ti.value),true)});
   $("expPdf").onclick=function(){exportProjectPdf(sel)};
   $("expCsv").onclick=function(){exportCsv([sel],(projects[sel].name||"project"))};
+  $("dupBtn").onclick=function(){duplicateProject(sel)};
+  $("portBtn").onclick=function(e){e.stopPropagation();togglePortMenu()};
   var del=$("delBtn");
   del.onclick=function(){
     if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="Click again to delete";setTimeout(function(){if(del.isConnected){del.classList.remove("armed");del.textContent="Delete project"}},4000);return}
@@ -405,7 +417,7 @@ function renderPhotos(){
   box.onclick=function(e){
     var c=e.target.closest("[data-cover]"),r=e.target.closest("[data-rm]");
     if(c){var a=ph.slice();var x=a.splice(+c.dataset.cover,1)[0];a.unshift(x);p.photos=a;renderPhotos();renderList();queueSave(sel,true)}
-    if(r){var a2=ph.slice();var gone=a2.splice(+r.dataset.rm,1)[0];p.photos=a2;renderPhotos();renderList();queueSave(sel,true);if(assets)assets.delete(gone).catch(function(){})}
+    if(r){var a2=ph.slice();var gone=a2.splice(+r.dataset.rm,1)[0];p.photos=a2;renderPhotos();renderList();queueSave(sel,true)}
   };
   var up=$("up"); if(up)up.onchange=function(){uploadFiles(Array.prototype.slice.call(up.files||[]))};
 }
@@ -455,12 +467,36 @@ function flush(id){
   inflight[id]=(inflight[id]||0)+1;
   var done=function(){inflight[id]--;if(!inflight[id]&&!waiting[id])pending[id]=false};
   chains[id]=(chains[id]||Promise.resolve()).then(function(){if(!projects[id])return;return db.collection("projects").doc(id).set(data)})
-   .then(function(){base[id]=JSON.parse(JSON.stringify(data));done();if(sel===id&&!pending[id])setState("Saved","ok")},function(e){done();throw e})
-   .catch(function(e){if(sel===id)setState("Could not save: "+((e&&e.message)||"try again"))});
+   .then(function(){base[id]=JSON.parse(JSON.stringify(data));done();if(sel===id&&!pending[id])showSync()},function(e){done();throw e})
+   .catch(function(){if(sel===id)showSync()});
 }
+/* one honest save status for the whole app: saved, saving, or waiting (kept on this device until it uploads) */
+function showSync(){
+  var st=B&&B.sync?B.sync():{waiting:0},bar=$("syncbar");
+  var anyPending=Object.keys(pending).some(function(k){return pending[k]});
+  if(st.signedOut){setState("Kept on this device. Sign in to save","");}
+  else if(st.waiting&&st.error){setState("Kept on this device. Upload will retry","");}
+  else if(st.waiting||anyPending){setState("Saving…","busy")}
+  else if(projects[sel]&&db)setState("Saved","ok");
+  if(!bar)return;
+  var show=!!(st.signedOut||(st.waiting&&st.error));
+  if(show){
+    var n=st.waiting, what=n===1?"1 change":n+" changes";
+    bar.innerHTML='<span><b>'+(st.signedOut?"Not saved yet: your sign-in has run out.":"Not saved yet: the database can't be reached.")+'</b> '+esc(what)+' kept safely on this device'+(st.signedOut?'. Sign in again and '+(n===1?'it':'they')+' will save.':' and will upload automatically.')+(st.error&&!st.signedOut?' <small>('+esc(st.error)+')</small>':'')+'</span>'+
+      '<button type="button" class="btn btn-gold btn-sm" id="syncGo">'+(st.signedOut?"Sign in":"Try now")+'</button>';
+    $("syncGo").onclick=function(){if(st.signedOut){gate("login","Sign in again to save your changes. Nothing you entered has been lost.")}else{B.saveNow()}};
+  }
+  bar.classList.toggle("on",show);
+}
+addEventListener("southline:sync",function(){showSync()});
+addEventListener("southline:signedout",function(){if(booted&&!recovering)gate("login","Your sign-in ran out. Sign in again and your changes will save. Nothing you entered has been lost.")});
+/* save typing straight away when the app goes to the background or is closed */
+function flushAll(){Object.keys(timers).forEach(function(id){if(waiting[id]){clearTimeout(timers[id]);waiting[id]=false;flush(id)}})}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushAll()});
+addEventListener("pagehide",flushAll);
 function saveTax(){if(db)db.doc("settings/assumptions").set({corpTaxPct:taxPct}).catch(function(){})}
 function createProject(){
-  var p=Object.assign({},DEFAULTS,{sellPct:COSTS.sellPct,photos:[],manual:{},createdAt:Date.now(),createdBy:me||"",portfolioId:curPort!=="all"&&portfolios[curPort]?curPort:""});
+  var p=Object.assign({},DEFAULTS,{sellPct:COSTS.sellPct,photos:[],manual:{},createdAt:Date.now(),createdBy:me||"",portfolioId:curPort!=="all"&&portfolios[curPort]?curPort:"",portfolioIds:curPort!=="all"&&portfolios[curPort]?[curPort]:[]});
   if(ownerF!=="all"&&ownerF!==me){ownerF="all";$("ownerF").value="all"}
   var id=db?db.collection("projects").doc().id:("local-"+Date.now());
   projects[id]=p;sortOrder();select(id);queueSave(id,true);
@@ -469,8 +505,9 @@ function createProject(){
 function deleteProject(id){
   var p=projects[id];delete projects[id];sortOrder();sel=order[0]||null;renderList();renderSheet();
   if(db){clearTimeout(timers[id]);waiting[id]=false;pending[id]=false;
-    chains[id]=(chains[id]||Promise.resolve()).catch(function(){}).then(function(){return db.collection("projects").doc(id).delete()}).catch(function(){});
-    if(assets&&p&&p.photos)p.photos.forEach(function(a){assets.delete(a).catch(function(){})});}
+    /* a copy goes to the trash first (photos are kept), so a deleted project can always be brought back */
+    var copy=Object.assign({},p||{},{deletedAt:Date.now(),deletedBy:me||"",fromId:id});
+    chains[id]=(chains[id]||Promise.resolve()).catch(function(){}).then(function(){return db.collection("trash").doc("project-"+id).set(copy)}).then(function(){return db.collection("projects").doc(id).delete()}).catch(function(){toast("Could not delete the project. Try again.")});}
 }
 $("newBtn").onclick=createProject;
 
@@ -492,7 +529,45 @@ $("ownerF").onchange=function(){ownerF=$("ownerF").value;renderList();var v=visi
 /* ---------- portfolios ---------- */
 function sortPorts(){portOrder=Object.keys(portfolios).sort(function(a,b){return (portfolios[a].createdAt||0)-(portfolios[b].createdAt||0)})}
 function portOptions(cur){return '<option value="">No portfolio</option>'+portOrder.map(function(id){return '<option value="'+esc(id)+'"'+(id===cur?' selected':'')+'>'+esc(portfolios[id].name)+'</option>'}).join("")}
-function countIn(pid){return order.filter(function(id){return pid==="all"||projects[id].portfolioId===pid}).length}
+function countIn(pid){return order.filter(function(id){return pid==="all"||inPort(projects[id],pid)}).length}
+var FOLDER='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.6h5A1.5 1.5 0 0 1 14 6.1v5.4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>';
+function portLabel(p){var n=portNames(p);return FOLDER+'<span>'+(n.length?esc(n.length>2?n.slice(0,2).join(", ")+" +"+(n.length-2):n.join(", ")):"Add to a portfolio")+'</span>'}
+/* ---------- choosing portfolios for a project ---------- */
+function renderPortMenu(){
+  var m=$("portMenu"),p=projects[sel];if(!m||!p)return;var mine=pids(p);
+  m.innerHTML='<p class="pm-h">Show this project in</p>'+
+    (portOrder.length?portOrder.map(function(id){var on=mine.indexOf(id)>=0;return '<div class="pm-row"><button type="button" class="pm-tog" data-ptog="'+esc(id)+'" role="menuitemcheckbox" aria-checked="'+on+'"><span class="pm-box" aria-hidden="true"></span>'+esc(portfolios[id].name)+'</button>'+
+      (mine.length&&!(mine.length===1&&on)?'<button type="button" class="pm-move" data-pmove="'+esc(id)+'" title="Only in '+esc(portfolios[id].name)+'">Move here</button>':'')+'</div>'}).join(""):'<p class="pm-empty">No portfolios yet.</p>')+
+    '<div class="pm-new"><input id="pmNew" placeholder="New portfolio" aria-label="New portfolio name" autocomplete="off"><button type="button" class="pm-add" id="pmAdd">Add</button></div>'+
+    '<p class="pm-f">All projects always shows everything.</p>';
+}
+function portMenuEl(){var m=$("portMenu");if(!m){m=document.createElement("div");m.className="pmenu";m.id="portMenu";m.setAttribute("role","menu");m.hidden=true;document.body.appendChild(m)}return m}
+function togglePortMenu(force){
+  var m=portMenuEl(),b=$("portBtn");if(!b){m.hidden=true;return}var open=force!=null?force:m.hidden;
+  if(open){renderPortMenu();var r=b.getBoundingClientRect(),w=Math.min(320,innerWidth-32);m.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+"px";m.style.top=(r.bottom+8)+"px";m.style.width=w+"px";m.style.maxHeight=Math.max(220,innerHeight-r.bottom-24)+"px";m.hidden=false;b.setAttribute("aria-expanded","true");var f=m.querySelector("button");if(f)f.focus()}else{m.hidden=true;b.setAttribute("aria-expanded","false")}
+}
+function applyPorts(id,a){var p=projects[id];if(!p)return;setPids(p,a);var b=$("portBtn");if(b)b.innerHTML=portLabel(p);renderPortMenu();renderList();queueSave(id,true)}
+document.addEventListener("click",function(e){
+  var m=$("portMenu");if(!m||m.hidden)return;
+  if(!e.target.closest("#portMenu,.pwrap")){togglePortMenu(false);return}
+  var p=projects[sel];if(!p)return;var mine=pids(p),t;
+  if((t=e.target.closest("[data-ptog]"))){var id=t.getAttribute("data-ptog"),i=mine.indexOf(id);if(i>=0)mine.splice(i,1);else mine.push(id);applyPorts(sel,mine);toast(i>=0?"Taken out of "+portfolios[id].name:"Added to "+portfolios[id].name);return}
+  if((t=e.target.closest("[data-pmove]"))){var to=t.getAttribute("data-pmove");applyPorts(sel,[to]);toast("Moved to "+portfolios[to].name);return}
+  if(e.target.closest("#pmAdd")){addFromMenu()}
+});
+addEventListener("scroll",function(){var m=$("portMenu");if(m&&!m.hidden&&!m.contains(document.activeElement))togglePortMenu(false)},{passive:true});
+document.addEventListener("keydown",function(e){var m=$("portMenu");if(!m||m.hidden)return;if(e.key==="Escape"){togglePortMenu(false);$("portBtn").focus()}if(e.key==="Enter"&&e.target.id==="pmNew"){e.preventDefault();addFromMenu()}});
+function addFromMenu(){var i=$("pmNew"),v=i&&i.value.trim();if(!v)return;var keep=curPort;var id=createPortfolio(v,true);curPort=keep;lsSet("sl.port",keep);var mine=pids(projects[sel]);mine.push(id);applyPorts(sel,mine);renderPorts();toast("Added to "+v)}
+function duplicateProject(id){
+  var src=projects[id];if(!src)return;
+  var p=JSON.parse(JSON.stringify(body(src)));
+  p.name=(src.name||"Untitled")+" (copy)";p.example=false;p.createdAt=Date.now();p.createdBy=me||src.createdBy||"";
+  if(curPort!=="all"&&portfolios[curPort]&&pids(p).indexOf(curPort)<0)setPids(p,pids(p).concat([curPort]));
+  var nid=db?db.collection("projects").doc().id:("local-"+Date.now());
+  projects[nid]=p;sortOrder();select(nid);queueSave(nid,true);
+  toast("Copy made. Change its portfolios with the folder button.");
+  setTimeout(function(){var t=$("f-name");if(t){t.focus();t.select()}},30);
+}
 var ICON_DL='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>';
 function renderPorts(){
   if(curPort!=="all"&&!portfolios[curPort]&&loaded)curPort="all";
@@ -525,22 +600,43 @@ $("ports").addEventListener("click",function(e){
   curPort=b.getAttribute("data-port");lsSet("sl.port",curPort);renderList();
   var v=visible();if(v.indexOf(sel)<0){sel=v[0]||null;renderList();renderSheet()}
 });
-function createPortfolio(name){
+function createPortfolio(name,quiet){
   var id=db?db.collection("portfolios").doc().id:("lp-"+Date.now());
   portfolios[id]={name:name,createdAt:Date.now(),createdBy:me||""};sortPorts();curPort=id;lsSet("sl.port",id);
-  if(db)db.collection("portfolios").doc(id).set(portfolios[id]).catch(function(){toast("Could not save the portfolio")});
-  if(sel&&projects[sel]&&!projects[sel].portfolioId){}
-  toast("Portfolio created. Pick it on a project to add the project.");
-  refreshPortSelect();
+  if(db)db.collection("portfolios").doc(id).set(portfolios[id]).catch(function(){showSync()});
+  if(!quiet)toast("Portfolio created. Add projects to it with the folder button on each project.");
+  refreshPortSelect();return id;
 }
 function renamePortfolio(id,name){if(!portfolios[id])return;portfolios[id]=Object.assign({},portfolios[id],{name:name});if(db)db.collection("portfolios").doc(id).set(portfolios[id]).catch(function(){});refreshPortSelect()}
 function deletePortfolio(id){
-  order.forEach(function(pid){if(projects[pid].portfolioId===id){projects[pid].portfolioId="";queueSave(pid,true)}});
-  delete portfolios[id];sortPorts();curPort="all";lsSet("sl.port","all");
-  if(db)db.collection("portfolios").doc(id).delete().catch(function(){});
+  order.forEach(function(pid){var p=projects[pid];if(inPort(p,id)){setPids(p,pids(p).filter(function(x){return x!==id}));queueSave(pid,true)}});
+  var gone=Object.assign({},portfolios[id],{deleted:true,deletedAt:Date.now(),deletedBy:me||""});
+  delete portfolios[id];portsAll[id]=gone;sortPorts();curPort="all";lsSet("sl.port","all");
+  /* kept in the database marked as deleted, so it can always be brought back */
+  if(db)db.collection("portfolios").doc(id).set(gone).catch(function(){});
   renderList();renderSheet();toast("Portfolio deleted. Its projects are still in All projects.");
 }
-function refreshPortSelect(){var s2=$("f-portfolioId");if(s2&&projects[sel])s2.innerHTML=portOptions(projects[sel].portfolioId)}
+/* If a project still points to a portfolio that is missing from the database (and was never deleted
+   in the app), put the portfolio back, with its last known name, so no folder is ever lost. */
+var restoreT;
+function restoreMissingPorts(){
+  if(!db||!portsLoaded||!projLoaded)return;
+  clearTimeout(restoreT);
+  restoreT=setTimeout(function(){
+    if(!portsLoaded||!projLoaded)return;
+    var cache=cachedPorts(),n=0,missing=[];
+    order.forEach(function(pid){pids(projects[pid]).forEach(function(x){if(x&&!portsAll[x]&&!restored[x]&&missing.indexOf(x)<0)missing.push(x)})});
+    missing.forEach(function(id){
+      restored[id]=true;n++;
+      var c=cache[id]||{};
+      var doc={name:c.name||("Restored portfolio"+(missing.length>1?" "+n:"")),createdAt:c.createdAt||Date.now(),createdBy:c.createdBy||"",restoredAt:Date.now()};
+      portfolios[id]=doc;portsAll[id]=doc;
+      db.collection("portfolios").doc(id).set(doc).catch(function(){restored[id]=false});
+    });
+    if(missing.length){sortPorts();renderList();refreshPortSelect();toast(missing.length===1?"A missing portfolio was brought back":"Brought back "+missing.length+" missing portfolios")}
+  },3000);
+}
+function refreshPortSelect(){var b=$("portBtn");if(b&&projects[sel])b.innerHTML=portLabel(projects[sel]);var m=$("portMenu");if(m&&!m.hidden)renderPortMenu()}
 
 /* ---------- toast ---------- */
 var toastT;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},3200)}
@@ -556,7 +652,7 @@ function exportCsv(ids,label){
   if(!ids.length){toast("No projects to export");return}
   var head=["Project","Location","Status","Portfolio","Added by","Purchase price","Transfer tax %","Transfer tax","Lawyer notary registry","Survey and other buying costs","Built area m2","Works cost per m2","Renovation works","Architect licence ICIO","Holding costs","Total invested","Expected sale price","Selling costs %","Selling costs","Profit before tax","ROI before tax %","Project months","Annual yield before tax %","Corporate tax %","Profit after tax","ROI after tax %","Annual yield after tax %"];
   var rows=ids.map(function(id){var p=projects[id],r=calc(p),ok=r.sale>0,f=function(n){return isFinite(n)?(n*100).toFixed(2):""};
-    return [p.name,p.location,p.status,p.portfolioId&&portfolios[p.portfolioId]?portfolios[p.portfolioId].name:"",p.createdBy,r.price,num(p.itpPct),Math.round(r.itp),num(p.legalFees),num(p.buyFees),num(p.sizeM2)||"",num(p.worksM2)||"",num(p.renovation),num(p.professional),num(p.holding),Math.round(r.invest),ok?r.sale:"",isBlank(p.sellPct)?"":num(p.sellPct),ok?Math.round(r.sellCosts):"",ok?Math.round(r.profit):"",ok?f(r.roi):"",isBlank(p.months)?"":num(p.months),ok?f(r.ann):"",taxPct,ok?Math.round(r.after):"",ok?f(r.roiA):"",ok?f(r.annA):""]});
+    return [p.name,p.location,p.status,portNames(p).join("; "),p.createdBy,r.price,num(p.itpPct),Math.round(r.itp),num(p.legalFees),num(p.buyFees),num(p.sizeM2)||"",num(p.worksM2)||"",num(p.renovation),num(p.professional),num(p.holding),Math.round(r.invest),ok?r.sale:"",isBlank(p.sellPct)?"":num(p.sellPct),ok?Math.round(r.sellCosts):"",ok?Math.round(r.profit):"",ok?f(r.roi):"",isBlank(p.months)?"":num(p.months),ok?f(r.ann):"",taxPct,ok?Math.round(r.after):"",ok?f(r.roiA):"",ok?f(r.annA):""]});
   var csv="\ufeff"+[head].concat(rows).map(function(r){return r.map(csvCell).join(",")}).join("\r\n");
   saveFile("Southline-"+safeName(label)+".csv",new Blob([csv],{type:"text/csv"}));
 }
@@ -617,7 +713,7 @@ function exportProjectPdf(id){
     var jsPDF=a[0],img=a[1],doc=new jsPDF({unit:"mm",format:"a4"}),W=doc.internal.pageSize.getWidth(),r=calc(p),ok=r.sale>0;
     var y=pdfHeader(doc,p.name||"Project","Deal summary");
     doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor.apply(doc,MUTED);
-    var meta=[p.location,p.status,p.portfolioId&&portfolios[p.portfolioId]?"Portfolio: "+portfolios[p.portfolioId].name:"",p.createdBy?"Added by "+p.createdBy:""].filter(Boolean).join("  ·  ");
+    var meta=[p.location,p.status,portNames(p).length?"Portfolio: "+portNames(p).join(", "):"",p.createdBy?"Added by "+p.createdBy:""].filter(Boolean).join("  ·  ");
     doc.text(meta,15,y-2);y+=4;
     if(img){var iw=W-30,ih=Math.min(80,iw*img.h/img.w);doc.addImage(img.d,"JPEG",15,y,iw,ih,undefined,"FAST");y+=ih+6}
     y=kpiRow(doc,y,[{l:"Total invested",v:pm(r.invest)},{l:"Expected sale",v:ok?pm(r.sale):"-"},{l:"Profit before tax",v:ok?pm(r.profit):"-",dark:1},{l:"ROI before tax",v:ok?pp(r.roi):"-",dark:1},{l:"Annual yield",v:ok?pp(r.ann):"-",dark:1}]);
@@ -675,7 +771,7 @@ document.addEventListener("click",function(e){if(e.target.closest("[data-close-i
 window.SouthlineApp={
   stats:function(){var inv=0,pr=0,invS=0,n=0;order.forEach(function(id){var r=calc(projects[id]);n++;if(r.invest>0){inv+=r.invest;if(r.sale>0){pr+=r.profit;invS+=r.invest}}});return {count:n,invested:inv,profit:pr,roi:invS>0?pr/invS:NaN,loaded:loaded}},
   recent:function(k){return order.slice().sort(function(a,b){return (projects[b].updatedAt||projects[b].createdAt||0)-(projects[a].updatedAt||projects[a].createdAt||0)}).slice(0,k||3).map(function(id){var p=projects[id],r=calc(p);return {id:id,name:p.name||"Untitled",location:p.location||"",status:p.example?"Example":(p.status||"Evaluating"),photo:p.photos&&p.photos[0]?photoUrl(p.photos[0]):"",profit:r.sale>0?r.profit:NaN,roi:r.sale>0?r.roi:NaN}})},
-  open:function(id){if(projects[id]){if(curPort!=="all"&&projects[id].portfolioId!==curPort){curPort="all";lsSet("sl.port","all")}if(ownerF!=="all"){ownerF="all";$("ownerF").value="all"}select(id)}},
+  open:function(id){if(projects[id]){if(curPort!=="all"&&!inPort(projects[id],curPort)){curPort="all";lsSet("sl.port","all")}if(ownerF!=="all"){ownerF="all";$("ownerF").value="all"}select(id)}},
   createFrom:function(vals){createProject();var p=projects[sel];if(!p)return;Object.keys(vals).forEach(function(k){if(k!=="manual")p[k]=vals[k]});p.manual=Object.assign({},p.manual,vals.manual||{});applyAuto(p);renderList();renderSheet();queueSave(sel,true)},
   taxPct:function(){return taxPct},
   costs:{norms:COSTS,legal:function(price){return legalParts(price).total},profRate:profRate},
@@ -723,7 +819,7 @@ $("gForm").addEventListener("submit",function(ev){
   if(mode==="forgot"){B.resetPassword(em).then(function(){done();gate("login","Check your email for the reset link. Open it, set a new password, then sign in here.")}).catch(function(e){done();gate("forgot",friendly(e))});return}
   if(mode==="recover"){if(pw.length<8){done();gate("recover","The password needs at least 8 characters.");return}
     B.newPassword(pw).then(function(){done();recovering=false;inviting=false;history.replaceState(null,"",location.pathname);$("gate").hidden=true;boot()}).catch(function(e){done();gate("recover",friendly(e))});return}
-  B.signIn(em,pw,$("gKeep").checked).then(function(){done();$("gPw").value="";$("gate").hidden=true;boot()}).catch(function(e){done();gate("login",friendly(e))});
+  B.signIn(em,pw,$("gKeep").checked).then(function(){done();$("gPw").value="";$("gate").hidden=true;if(booted){B.resync();toast("Signed in. Saving your changes now.")}else boot()}).catch(function(e){done();gate("login",friendly(e))});
 });
 
 var booted=false;
@@ -732,12 +828,14 @@ function boot(){
   setTimeout(function(){try{dispatchEvent(new Event("southline:signedin"))}catch(_){}},0);
   me=B.name();if(PEOPLE.indexOf(me)<0)me=null;
   db=B.db;assets=B.assets;downloads=B.downloads;
-  renderWho();renderSheet();
+  renderWho();renderSheet();showSync();if(B.saveNow)B.saveNow();
   var t=setTimeout(function(){if(!loaded){loaded=true;var l=$("list");if(l&&!order.length)l.innerHTML='<p class="empty glass">Projects are taking a while to load. This list fills in as soon as they arrive.</p>'}},10000);
   db.doc("settings/assumptions").get().then(function(s){var d=s.exists&&s.data();if(d&&isFinite(d.corpTaxPct)){taxPct=d.corpTaxPct;var tr=$("taxRange"),ti=$("taxIn");if(tr){tr.value=Math.min(40,taxPct);ti.value=taxPct}renderResults();renderList()}}).catch(function(){});
   db.collection("portfolios").onSnapshot(function(snap){
-    var n={};snap.docs.forEach(function(d){n[d.id]=Object.assign({},d.data())});
-    portfolios=n;sortPorts();renderList();refreshPortSelect();
+    var n={},all={};snap.docs.forEach(function(d){var x=Object.assign({},d.data());all[d.id]=x;if(!x.deleted)n[d.id]=x});
+    portsAll=all;portfolios=n;portsLoaded=true;
+    var keep=cachedPorts();Object.keys(all).forEach(function(id){keep[id]=all[id]});lsSet("sl.ports",JSON.stringify(keep));
+    sortPorts();renderList();refreshPortSelect();restoreMissingPorts();
   },function(){});
   db.collection("projects").onSnapshot(function(snap){
     clearTimeout(t);loaded=true;
@@ -750,16 +848,16 @@ function boot(){
         if(b0&&!mine&&!same(srv,b0)){var loc=projects[d.id];Object.keys(srv).forEach(function(k){if(k!=="updatedAt"&&JSON.stringify(loc[k])===JSON.stringify(b0[k]))loc[k]=JSON.parse(JSON.stringify(srv[k]))});base[d.id]=JSON.parse(JSON.stringify(srv));merged.push(d.id)}
         next[d.id]=projects[d.id];
       }
-      else{var np=Object.assign({},DEFAULTS,JSON.parse(JSON.stringify(srv)));if(!srv.manual){np.manual=null;legacyManual(np)}fixPctTypos(np);applyAuto(np);base[d.id]=JSON.parse(JSON.stringify(srv));next[d.id]=np}
+      else{var np=Object.assign({},DEFAULTS,JSON.parse(JSON.stringify(srv)));if(!srv.manual){np.manual=null;legacyManual(np)}fixPctTypos(np);setPids(np,pids(np));applyAuto(np);base[d.id]=JSON.parse(JSON.stringify(srv));next[d.id]=np}
     });
     Object.keys(projects).forEach(function(id){if(pending[id]&&!next[id])next[id]=projects[id]});
     var selChanged=sel&&!pending[sel]&&projects[sel]&&next[sel]&&!same(next[sel],projects[sel]);
-    projects=next;sortOrder();
+    projects=next;sortOrder();projLoaded=true;restoreMissingPorts();
     if(!sel||!projects[sel]){var v0=visible();sel=v0[0]||order[0]||null;renderList();renderSheet();return}
     renderList();
     merged.forEach(function(id){queueSave(id);if(id===sel){refreshInputs();renderResults();renderPhotos()}});
     if(selChanged){var ae=document.activeElement;if(!ae||!$("sheet").contains(ae)){renderSheet()}else{renderResults();renderPhotos()}}
-  },function(err){clearTimeout(t);loaded=true;var l=$("list");if(l)l.innerHTML='<p class="empty glass">Could not load projects ('+esc(err&&err.code||"error")+'). Reload the app to try again.</p>'});
+  },function(err){clearTimeout(t);loaded=true;var l=$("list");if(l)l.innerHTML='<p class="empty glass">Could not load projects ('+esc(err&&err.code||"error")+'). Trying again…</p>'});
 }
 
 renderWho();renderList();renderSheet();showInstall();
