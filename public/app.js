@@ -376,7 +376,7 @@ function mapTarget(p){
 }
 function resolveLink(id,raw){
   if(resolving[raw])return;resolving[raw]=1;
-  fetch("/api/resolve?u="+encodeURIComponent(raw)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  fetch((B.native&&B.webUrl?B.webUrl:"")+"/api/resolve?u="+encodeURIComponent(raw)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
     var url=String(j&&j.url||""),c=parseCoords(url),place=placeFromLink(url),p=projects[id];
     if(!p||String(p.mapLink||"").trim()!==raw)return;
     if(!c&&!place)throw 0;
@@ -754,7 +754,7 @@ function exportPortfolioPdf(){
 var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function standalone(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 function showInstall(){
-  if(standalone()||$("instBtn"))return;
+  if(standalone()||window.SouthlineBackend.native||$("instBtn"))return;
   if(!window.__bip&&!isIOS)return;
   var b=document.createElement("button");b.type="button";b.id="instBtn";b.className="btn btn-ghost btn-sm";b.innerHTML=ICON_DL+"Install app";
   b.onclick=function(){

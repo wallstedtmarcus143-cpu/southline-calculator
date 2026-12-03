@@ -1,0 +1,24 @@
+{
+  "appId": "com.southlinecapital.dealcalculator",
+  "appName": "Southline",
+  "webDir": "public",
+  "backgroundColor": "#010C18",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#010C18",
+    "scheme": "Southline"
+  },
+  "android": {
+    "backgroundColor": "#010C18"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#010C18",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK"
+    }
+  }
+}

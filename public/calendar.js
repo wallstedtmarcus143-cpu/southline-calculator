@@ -189,7 +189,7 @@ function ics(evs){
 /* ---------- live subscription for phone calendars ---------- */
 function isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
 function standalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
-function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+function pushSupported(){return !(B&&B.native)&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 var pushState=lsGet("sl.push")==="1"?"on":"off", needsSetup=false;
 function subCard(){
   var rem;
@@ -214,7 +214,7 @@ function subscribe(how){
   /* open a window straight away so the browser doesn't block it after the network call */
   var w=(how==="google"||how==="outlook")?window.open("about:blank","_blank"):null;
   feedToken().then(function(t){
-    var url=location.host+"/api/calendar?t="+t, https="https://"+url;
+    var url=(B.native&&B.webUrl?B.webUrl.replace(/^https?:\/\//,""):location.host)+"/api/calendar?t="+t, https="https://"+url;
     if(how==="copy"){(navigator.clipboard?navigator.clipboard.writeText(https):Promise.reject()).then(function(){A.toast("Calendar link copied")}).catch(function(){prompt("Copy this calendar link",https)});return}
     if(how==="google"){var g="https://calendar.google.com/calendar/r?cid="+encodeURIComponent("webcal://"+url);if(w)w.location.href=g;else location.href=g;return}
     if(how==="outlook"){var o="https://outlook.live.com/calendar/0/addfromweb?url="+encodeURIComponent(https)+"&name="+encodeURIComponent("Southline team");if(w)w.location.href=o;else location.href=o;return}
@@ -250,7 +250,7 @@ function pushOff(){
   }).catch(function(){}).then(function(){try{localStorage.removeItem("sl.push")}catch(_){}pushState="off";render();A.toast("Reminders turned off on this device")});
 }
 /* the app tells the database its address once per session, so reminders know where to go */
-function registerOrigin(){if(!B||!B.client||!/^https:/.test(location.origin))return;try{B.client.rpc("push_set_origin",{p_origin:location.origin}).then(function(){},function(){})}catch(_){}}
+function registerOrigin(){if(!B||!B.client||B.native||!/^https:/.test(location.origin))return;try{B.client.rpc("push_set_origin",{p_origin:location.origin}).then(function(){},function(){})}catch(_){}}
 /* keep the switch honest if the phone dropped the subscription */
 function syncPush(){if(!pushSupported()||pushState!=="on")return;navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s){try{localStorage.removeItem("sl.push")}catch(_){}pushState="off";if(document.body.getAttribute("data-view")==="cal")render()}}).catch(function(){})}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="open"&&window.SouthlineViews)window.SouthlineViews.go("cal")});

@@ -4,6 +4,9 @@
 (function(){
 "use strict";
 var CFG=window.SOUTHLINE_CONFIG||{};
+/* true inside the iPhone / Android app (Capacitor), false in a browser or the installed web app */
+var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+var WEB_URL=String(CFG.webUrl||"").replace(/\/+$/,"");
 /* read the link type before Supabase tidies the address bar: invite and recovery links lead to "choose a password" */
 var linkType=(String(location.hash+location.search).match(/[#&?]type=(invite|recovery|signup|magiclink)/)||[])[1]||"";
 var configured=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&!/YOUR_/.test(CFG.supabaseUrl+CFG.supabaseAnonKey));
@@ -248,9 +251,23 @@ function anchorSave(name,blob){
   var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(u)},60000);
 }
+/* in the phone app: write the file to the app's cache, then open the system share sheet
+   (Save to Files, Mail, WhatsApp, Drive, ...) */
+function blobToBase64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]||"")};r.onerror=rej;r.readAsDataURL(blob)})}
+function nativeSave(name,blob){
+  var P=window.Capacitor.Plugins,FS=P.Filesystem,SH=P.Share;
+  var safe=String(name).replace(/[\\/:*?"<>|]+/g,"-");
+  return blobToBase64(blob).then(function(b64){return FS.writeFile({path:safe,data:b64,directory:"CACHE"})}).then(function(w){
+    return SH.share({title:safe,files:[w.uri],dialogTitle:"Save or share"});
+  }).catch(function(e){
+    if(/cancel/i.test(String(e&&(e.message||e.errorMessage||e))||"")){var x=new Error("declined");x.code="declined";throw x}
+    throw e;
+  });
+}
 var downloads={
   save:function(o){
     var blob=o.data instanceof Blob?o.data:new Blob([o.data]);
+    if(NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem)return nativeSave(o.filename,blob);
     var file;try{file=new File([blob],o.filename,{type:blob.type})}catch(_){file=null}
     if(isMobile&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
       return navigator.share({files:[file],title:o.filename}).catch(function(e){
@@ -271,6 +288,7 @@ var downloads={
 var currentUser=null, leaving=false;
 function displayName(u){return u&&u.user_metadata&&u.user_metadata.name||""}
 window.SouthlineBackend={
+  native:NATIVE, webUrl:WEB_URL,
   configured:configured, linkType:linkType, client:sb, db:db, assets:assets, downloads:downloads, photoUrl:photoUrl,
   user:function(){return currentUser},
   sync:syncState, saveNow:function(){tries=0;clearTimeout(retryT);retryT=null;return drain()},
@@ -289,7 +307,7 @@ window.SouthlineBackend={
       return currentUser})},
   savedEmail:function(){try{return ls().getItem("southline.email")||""}catch(_){return ""}},
   signOut:function(){leaving=true;return drain().catch(function(){}).then(function(){return sb.auth.signOut()}).then(function(){location.reload()})},
-  resetPassword:function(email){return sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/"}).then(function(r){if(r.error)throw r.error})},
+  resetPassword:function(email){return sb.auth.resetPasswordForEmail(email,{redirectTo:(NATIVE&&WEB_URL?WEB_URL:location.origin)+"/"}).then(function(r){if(r.error)throw r.error})},
   newPassword:function(pw){return sb.auth.updateUser({password:pw}).then(function(r){if(r.error)throw r.error;currentUser=r.data.user})},
   session:function(){return sb.auth.getSession().then(function(r){currentUser=r.data.session?r.data.session.user:null;if(currentUser)setTimeout(drain,0);return currentUser})},
   onRecovery:function(cb){sb.auth.onAuthStateChange(function(ev,s){
