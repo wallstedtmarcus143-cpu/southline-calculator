@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#021529">
 <title>Southline Capital</title>
 <meta property="og:title" content="Southline Capital · Private real estate on the Costa del Sol">
 <meta property="og:description" content="We find, renovate and manage homes in Marbella for private investors. Every cost priced upfront, title in your name, and we get paid last.">
@@ -6,7 +11,7 @@
 <meta name="description" content="Southline Capital acquires, improves and manages residential property on the Costa del Sol for private investors.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
 /* Layout: one committed palette, deep Atlantic navy flowing into warm limestone, tied together by champagne gold. Sections blend through gradient seams instead of hard cuts. */
 :root{
@@ -528,10 +533,121 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
 .pcard .glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(500px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%);opacity:0;transition:opacity .4s;z-index:2}
 .pcard.tilt .glare{opacity:1}
 @media (prefers-reduced-motion:reduce){#veil{display:none}.rv-on [data-rv]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;translate:none!important}.cur,.cur-dot{display:none}}
+
+/* ===== Calm editorial layer (Dec 9): fewer template effects, more like a private property firm ===== */
+:root{--f-display:"Newsreader","Iowan Old Style",Georgia,serif;--f-mono:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--r:4px}
+h1,h2,h3{letter-spacing:-.01em;line-height:1.06;font-weight:400}
+h2{font-size:clamp(2.1rem,4vw,3.3rem)}
+/* accent words: same ink, no gold shimmer */
+em.g{font-style:normal;background:none;-webkit-background-clip:initial;background-clip:initial;color:inherit;animation:none}
+/* small labels: plain sentence-case text, no rule, no numbering look */
+.eyebrow{font-family:var(--f-body);font-size:.82rem;letter-spacing:.02em;text-transform:none;color:var(--muted);font-weight:600}
+.eyebrow::before{display:none}
+.hero .eyebrow,.strategies .eyebrow,.contact .eyebrow,.proof .eyebrow{color:var(--on-navy-muted)}
+.pill .n,.paid .pc .n,.gcard .n,.strat .tag,.values .n,.ex-t small,.r-head small{font-family:var(--f-body);letter-spacing:.02em;text-transform:none;font-size:.82rem;font-weight:600}
+label,.ledger h4,.case h4,.whatif th,.metrics small,.bm small,.kpi .k,.r-kpis small,.legalbox small,.ex-n small,.strat dt,footer h5,.illus,.tag-pill,.verdict,.src,.flow .t,.page .back,.opp-page .back{letter-spacing:.04em}
+td.v,.metrics b,.comp li b,.sl .row b,.whatif td.v,.r-kpis b,.r-body td.v,.gcard td.v,.ex-n{font-variant-numeric:tabular-nums lining-nums}
+
+/* buttons: flat, squared, no sweep / spinning border / magnetic pull */
+.btn{border-radius:var(--r);padding:.5rem 1.35rem;min-height:52px;gap:.7rem;transform:none!important;transition:background .2s,color .2s,border-color .2s}
+.btn .ic{width:auto;height:auto;background:none!important;border-radius:0;color:inherit!important;transition:transform .2s}
+.btn:hover .ic{transform:translateX(3px)}
+.btn-gold{background:var(--gold);box-shadow:none}
+.btn-gold:hover{background:var(--gold-hi);box-shadow:none}
+.btn-gold::after,.btn-glass::before,.btn-ink::before{display:none}
+.btn-glass{background:transparent;border:1px solid rgba(241,238,232,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn-glass:hover{background:rgba(241,238,232,.08);border-color:var(--on-navy)}
+.btn-ink,.btn-navy{background:var(--navy-900)}
+.btn-ink:hover,.btn-navy:hover{background:var(--navy-700);color:var(--on-navy)}
+.btn:active{transform:translateY(1px)!important}
+.btn-sm{min-height:44px;padding:.4rem 1rem}
+
+/* header: a plain bar instead of a floating glass capsule */
+header.site{top:0;transition:background .3s}
+header.site .wrap{border-radius:0;background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;max-width:1200px;width:100%;height:76px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+header.site.scrolled .wrap{height:64px;background:transparent;box-shadow:none}
+header.site.scrolled,body.sub header.site,body.menu-open header.site{background:var(--navy-900);border-bottom:1px solid var(--line-navy)}
+body.sub header.site .wrap,body.menu-open header.site .wrap{background:transparent}
+.progress{display:none}
+.menu-btn{border-radius:var(--r)}
+@media (max-width:920px){nav.main{border-radius:0;top:100%;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--navy-900)}nav.main a{border-radius:0;border-bottom:1px solid var(--line-navy)}nav.main a.nav-cta{border-radius:var(--r);border:0}}
+
+/* hero: the photograph and film carry it, no glowing orbs, grid or animated lines */
+.aurora,.grid-lines,.hero canvas,.scroll-cue{display:none!important}
+.hero .media video,.hero .media img{transform:none;animation:none}
+.hero h1{font-size:clamp(3rem,7.2vw,6.4rem);max-width:12ch;line-height:1}
+.coords{font-family:var(--f-body);letter-spacing:.01em;font-size:.88rem;color:var(--on-navy-muted)}
+.coords span+span::before{content:"·";margin-right:2rem;color:var(--mist)}
+.coords{gap:2rem}
+
+/* place names: a still line, not a ticker */
+.marquee{padding-block:1.4rem}
+.marquee .track{animation:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 2.2rem;font-style:normal;font-size:1.15rem;width:100%;max-width:1200px;margin:0 auto;padding-inline:24px;white-space:normal}
+.marquee .track span:nth-child(n+9){display:none}
+.marquee .track span::after{display:none}
+
+/* section joins: straight cuts instead of gradient fades */
+.pillars{background:var(--sand)}
+.pillars .grid{padding-top:clamp(3.5rem,7vw,5rem)}
+@media (max-width:820px){.pillars{background:var(--sand)}}
+.strategies{background:var(--navy-900)}
+.proof{background:var(--navy-900)}
+
+/* the three promises: ruled columns, not floating cards */
+.pill{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:1.3rem 0 0;box-shadow:none;transition:none}
+.pill:hover{transform:none;box-shadow:none}
+.pill .n{color:var(--muted)}
+.pillars .grid{gap:2.5rem}
+
+/* approach steps: ruled columns, plain numerals */
+.step{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:1.3rem 0 0;transition:none}
+.step::before{display:none}
+.step:hover{transform:none;border-color:var(--ink)}
+.step .n{font-family:var(--f-body);font-size:.9rem;font-weight:600;line-height:1;color:var(--muted);-webkit-text-stroke:0}
+.steps{gap:2.5rem}
+
+/* cards and panels: small radius, hairline border, no soft glow shadows */
+.frame,.strat,.pcard,.ledger,.kpi,.bm,.sliders,.flow li,.protect>div,.why-grid>div,.values>div,.report,.cta-band,.gcard,.faq details,.mstats>div,.legalbox>div,.paid .pc,.explore,form,.email,dialog#case,.case-cta,.metrics,.ex-btn,.portrait{border-radius:var(--r)!important}
+.ex-btn img,.comp .bar,.comp li i{border-radius:2px}
+.pcard,.ledger,.flow li,.gcard,.report,.paid .pc,.faq details[open],form{box-shadow:none}
+.pcard,.ledger,.flow li,.gcard{background:var(--paper)}
+.pcard:hover{transform:translateY(-2px);box-shadow:none;border-color:var(--navy)}
+.pcard .glare{display:none}
+.pcard .open i{border-radius:var(--r);width:auto;height:auto;padding:.35rem .6rem;background:none;color:var(--navy);transform:none!important}
+.strat:hover{transform:none}
+.strat:hover .frame img{transform:scale(1.03)}
+.kpi,.bm,.mstats>div{background:var(--navy-900)}
+.kpi::after{display:none}
+.tag-pill{border-radius:2px;background:var(--navy-900);backdrop-filter:none;-webkit-backdrop-filter:none;border:0}
+.verdict,.facts span,.illus,.src,.flow .t{border-radius:2px}
+.tabs,.chips,.asks{border-radius:var(--r);padding:.25rem}
+.tab,.chip,.tabs .pill-bg{border-radius:2px}
+.tabs .pill-bg{top:.25rem;bottom:.25rem}
+input,select,textarea{border-radius:2px}
+input:focus,select:focus,textarea:focus{box-shadow:none;border-color:var(--navy)}
+.email button{border-radius:2px;font-family:var(--f-body);letter-spacing:0}
+.case .x{border-radius:var(--r);backdrop-filter:none}
+dialog#case::backdrop{backdrop-filter:none}
+.mbar{border-radius:var(--r);box-shadow:none}
+tbody tr:hover,table tr:hover{background:transparent}
+td:first-child,td:last-child{border-radius:0}
+
+/* gallery: three frames on one line, no staggered heights */
+.gallery{align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery .frame:nth-child(n){aspect-ratio:4/3}
+@media (max-width:760px){.gallery{grid-template-columns:1fr 1fr}.gallery .frame:nth-child(1){grid-column:1/-1}}
+
+/* page changes: a short fade, no blur or light sweep */
+body.swap main{animation:swapfade .3s ease both}
+@keyframes swapfade{from{opacity:0}}
+.sheen-line{display:none}
+.flow .n{font-family:var(--f-body);font-size:.95rem;font-weight:600;color:var(--muted);padding-top:.5rem}
+.flow li{grid-template-columns:3rem minmax(0,1fr) auto}
+/* footer wordmark: hidden, the logo below already names the firm */
+footer .big{display:none}
 </style>
 
-<div id="veil" aria-hidden="true"><div class="vm"><svg width="64" height="64" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="none" stroke="#C6A26B" stroke-width=".8" pathLength="100"/><path d="M3 17.5c4-2.6 8-2.6 12 0s8 2.6 12 0" fill="none" stroke="#F1EEE8" stroke-width=".8" pathLength="100"/><path d="M5 21.5c3.4-2 6.7-2 10 0s6.6 2 10 0" fill="none" stroke="#A9BDC8" stroke-width=".7" pathLength="100"/></svg><span class="vt">Southline Capital</span><span class="vl"><i></i></span></div></div>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('veiled');try{history.scrollRestoration='manual'}catch(e){}(function(){var h=location.hash.slice(1),pg=['opportunities','how','guide','marbella','about','legal','privacy','cookies'];if(h&&pg.indexOf(h)<0){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}window.scrollTo(0,0)})();</script>
+<script>try{history.scrollRestoration='manual'}catch(e){}(function(){var h=location.hash.slice(1),pg=['opportunities','how','guide','marbella','about','legal','privacy','cookies'];if(h&&pg.indexOf(h)<0){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}window.scrollTo(0,0)})();</script>
 <div class="sheen-line" aria-hidden="true"></div>
 <header class="site" id="hdr">
   <div class="wrap">
@@ -548,7 +664,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
       <a href="#contact" class="nav-cta">Book a 20-minute call</a>
     </nav>
     <button class="menu-btn" id="menubtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainnav"><i></i><i></i></button>
-    <a class="btn btn-gold btn-sm magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+    <a class="btn btn-gold btn-sm" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
     <div class="progress" id="prog"></div>
   </div>
 </header>
@@ -572,8 +688,8 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
       </h1>
       <p class="lede fade-up" style="--d:.9s">We find, renovate and manage homes on the Costa del Sol for private investors. Every cost is priced before you commit, the title is in your name, and we get paid last, from the result.</p>
       <div class="ctas fade-up" style="--d:1.05s">
-        <a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-        <a class="btn btn-glass magnetic" href="#projects">See current projects</a>
+        <a class="btn btn-gold" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        <a class="btn btn-glass" href="#projects">See current projects</a>
       </div>
       <div class="hero-foot fade-up" style="--d:1.25s">
         <div class="coords"><span>Title in your name</span><span>Every cost priced upfront</span><span>We get paid last</span></div>
@@ -589,9 +705,9 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
 
   <div class="pillars" id="intro">
     <div class="wrap grid">
-      <div class="pill reveal"><span class="n">01 · OWNERSHIP</span><b>Your name on the title</b><span>Every property is owned directly by you. No pooled fund, no blind commitment.</span></div>
-      <div class="pill reveal"><span class="n">02 · DISCIPLINE</span><b>Priced before you commit</b><span>Purchase, taxes, works and exit costs, line by line, before you sign anything.</span></div>
-      <div class="pill reveal"><span class="n">03 · PRESENCE</span><b>On the ground in Marbella</b><span>A local team that manages contractors, tenants and buyers so you don't have to.</span></div>
+      <div class="pill reveal"><span class="n">Ownership</span><b>Your name on the title</b><span>Every property is owned directly by you. No pooled fund, no blind commitment.</span></div>
+      <div class="pill reveal"><span class="n">Discipline</span><b>Priced before you commit</b><span>Purchase, taxes, works and exit costs, line by line, before you sign anything.</span></div>
+      <div class="pill reveal"><span class="n">Presence</span><b>On the ground in Marbella</b><span>A local team that manages contractors, tenants and buyers so you don't have to.</span></div>
     </div>
   </div>
 
@@ -604,7 +720,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
       <div class="feat" id="featured"></div>
       <div class="explore">
         <p><b id="more-count">More projects</b> are on our desk, from Golden Mile penthouses to income-producing apartments. Each one has a full business case.</p>
-        <a class="btn btn-navy magnetic" href="#opportunities">Explore more opportunities <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        <a class="btn btn-navy" href="#opportunities">Explore more opportunities <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
       </div>
     </div>
   </section>
@@ -625,7 +741,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         </div>
       </div>
       <div class="pgrid" id="pgrid"></div>
-      <div class="explore" style="margin-top:3rem"><p><b>Like what you see?</b> We share the full investment file, floor plans and contractor quotes in a first meeting.</p><a class="btn btn-gold magnetic" href="#contact">Book a first meeting <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+      <div class="explore" style="margin-top:3rem"><p><b>Like what you see?</b> We share the full investment file, floor plans and contractor quotes in a first meeting.</p><a class="btn btn-gold" href="#contact">Book a first meeting <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
       <p class="note" style="margin-top:2.5rem;max-width:86ch">Prices are current asking prices from the listing agents. Works budgets marked <b>Est.</b> use our average renovation cost of €1,500–€2,000/m² (€1,750/m² used); they are our planning assumptions until a contractor quote is in; sale prices marked <b>Target</b> are our view from local comparables, not valuations. Every case assumes 7% transfer tax, 1.5% legal and registry, 0.4% of the price per month to hold the project and 5% agency fees on resale. Illustrative only, subject to due diligence.</p>
     </div>
   </section>
@@ -637,9 +753,9 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         <p class="lede">Our interests sit behind yours. You see every cost before you commit, the property is in your name, and we earn from the result, not from the transaction.</p>
       </div>
       <div class="paid-grid">
-        <div class="pc"><span class="n">01 · RENOVATE &amp; SELL</span><b>Your capital back first</b><p>On sale, you receive your capital back, then a 6% a year priority return. Only the profit above that is shared: 70% to you, 30% to us.</p></div>
-        <div class="pc"><span class="n">02 · BUY &amp; LET</span><b>20% of the rent, all-inclusive</b><p>We run the property for 20% of gross rental income: guests and tenants, cleaning, maintenance and a clear monthly statement.</p></div>
-        <div class="pc"><span class="n">03 · OWNERSHIP</span><b>Your name on the title</b><p>You buy the property directly, through the notary and land registry. No pooled fund, no blind commitment, and every decision is yours.</p></div>
+        <div class="pc"><span class="n">Renovate and sell</span><b>Your capital back first</b><p>On sale, you receive your capital back, then a 6% a year priority return. Only the profit above that is shared: 70% to you, 30% to us.</p></div>
+        <div class="pc"><span class="n">Buy and let</span><b>20% of the rent, all-inclusive</b><p>We run the property for 20% of gross rental income: guests and tenants, cleaning, maintenance and a clear monthly statement.</p></div>
+        <div class="pc"><span class="n">Ownership</span><b>Your name on the title</b><p>You buy the property directly, through the notary and land registry. No pooled fund, no blind commitment, and every decision is yours.</p></div>
       </div>
     </div>
   </section>
@@ -699,7 +815,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
           <div class="r-notes"><b>This month</b><ul><li>Average guest rating 4.9 from 9 stays</li><li>Long-term tenant agreed from 1 October to 31 May</li><li>Year to date: on track for about €50,000 gross rent</li></ul></div>
         </div>
       </div>
-      <div class="cta-band"><p><b>Want to see a real business case?</b> Book a call and we'll walk you through one of our current projects, line by line.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+      <div class="cta-band"><p><b>Want to see a real business case?</b> Book a call and we'll walk you through one of our current projects, line by line.</p><a class="btn btn-gold" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
     </div>
   </section>
 
@@ -712,12 +828,12 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         <p class="lede">What it takes to buy, own, let and sell property in Andalucía as a foreign investor. General information to help you prepare; your own tax adviser has the last word.</p>
       </div>
       <div class="guide-grid">
-        <article class="gcard"><span class="n">01 · BUYING</span><h3>What you need</h3><ul class="pts"><li><b>NIE</b>, the foreigner's tax number. We arrange the appointment or a power of attorney.</li><li><b>A Spanish bank account</b> to pay the price and the taxes.</li><li><b>Reservation and private contract</b>, usually with a 10% deposit, then signing at the notary.</li><li><b>Registration</b> at the land registry in your name or your company's.</li></ul><p class="small">You don't need to be in Spain: everything can be signed through a power of attorney.</p></article>
-        <article class="gcard"><span class="n">02 · BUYING COSTS</span><h3>Taxes and fees</h3><table><tr><td>Resale homes: transfer tax (ITP), Andalucía</td><td class="v">7%</td></tr><tr><td>New homes: VAT</td><td class="v">10%</td></tr><tr><td>New homes: stamp duty (AJD), Andalucía</td><td class="v">1.2%</td></tr><tr><td>Notary, registry and lawyer</td><td class="v">about 1.5%</td></tr></table><p class="small">Every business case on this site includes these costs.</p></article>
-        <article class="gcard"><span class="n">03 · OWNING</span><h3>Running costs</h3><ul class="pts"><li><b>IBI</b>, the annual property tax, and the rubbish charge, set by the town hall.</li><li><b>Community fees</b> in shared developments.</li><li><b>Non-resident income tax</b> on an empty home: a deemed income of 1.1–2% of the cadastral value, taxed at 19% (EU/EEA) or 24% (others).</li></ul></article>
-        <article class="gcard"><span class="n">04 · LETTING</span><h3>Rental income</h3><ul class="pts"><li><b>EU/EEA residents</b> pay 19% on net rental income, after deducting costs.</li><li><b>Other non-residents</b> pay 24% on gross rental income.</li><li><b>Holiday lets</b> need the community's permission and a tourist registration (VFT) before the first guest.</li></ul><p class="small">We file the quarterly non-resident returns for clients we manage.</p></article>
-        <article class="gcard"><span class="n">05 · SELLING</span><h3>When you sell</h3><ul class="pts"><li><b>Capital gains tax</b> for non-residents: 19% of the gain.</li><li><b>3% withholding:</b> the buyer keeps back 3% of the price and pays it to the tax office on your account. It counts towards your tax, and any excess is refunded.</li><li><b>Plusvalía</b>, the municipal tax on the land value increase, paid by the seller.</li></ul></article>
-        <article class="gcard"><span class="n">06 · STRUCTURE</span><h3>Personal or company?</h3><p>You can buy in your own name or through a company, Spanish or foreign. The right answer depends on your country of residence, the strategy and how long you hold. We work alongside your adviser to set it up before the purchase.</p></article>
+        <article class="gcard"><span class="n">Buying</span><h3>What you need</h3><ul class="pts"><li><b>NIE</b>, the foreigner's tax number. We arrange the appointment or a power of attorney.</li><li><b>A Spanish bank account</b> to pay the price and the taxes.</li><li><b>Reservation and private contract</b>, usually with a 10% deposit, then signing at the notary.</li><li><b>Registration</b> at the land registry in your name or your company's.</li></ul><p class="small">You don't need to be in Spain: everything can be signed through a power of attorney.</p></article>
+        <article class="gcard"><span class="n">Buying costs</span><h3>Taxes and fees</h3><table><tr><td>Resale homes: transfer tax (ITP), Andalucía</td><td class="v">7%</td></tr><tr><td>New homes: VAT</td><td class="v">10%</td></tr><tr><td>New homes: stamp duty (AJD), Andalucía</td><td class="v">1.2%</td></tr><tr><td>Notary, registry and lawyer</td><td class="v">about 1.5%</td></tr></table><p class="small">Every business case on this site includes these costs.</p></article>
+        <article class="gcard"><span class="n">Owning</span><h3>Running costs</h3><ul class="pts"><li><b>IBI</b>, the annual property tax, and the rubbish charge, set by the town hall.</li><li><b>Community fees</b> in shared developments.</li><li><b>Non-resident income tax</b> on an empty home: a deemed income of 1.1–2% of the cadastral value, taxed at 19% (EU/EEA) or 24% (others).</li></ul></article>
+        <article class="gcard"><span class="n">Letting</span><h3>Rental income</h3><ul class="pts"><li><b>EU/EEA residents</b> pay 19% on net rental income, after deducting costs.</li><li><b>Other non-residents</b> pay 24% on gross rental income.</li><li><b>Holiday lets</b> need the community's permission and a tourist registration (VFT) before the first guest.</li></ul><p class="small">We file the quarterly non-resident returns for clients we manage.</p></article>
+        <article class="gcard"><span class="n">Selling</span><h3>When you sell</h3><ul class="pts"><li><b>Capital gains tax</b> for non-residents: 19% of the gain.</li><li><b>3% withholding:</b> the buyer keeps back 3% of the price and pays it to the tax office on your account. It counts towards your tax, and any excess is refunded.</li><li><b>Plusvalía</b>, the municipal tax on the land value increase, paid by the seller.</li></ul></article>
+        <article class="gcard"><span class="n">Structure</span><h3>Personal or company?</h3><p>You can buy in your own name or through a company, Spanish or foreign. The right answer depends on your country of residence, the strategy and how long you hold. We work alongside your adviser to set it up before the purchase.</p></article>
       </div>
       <p class="note" style="margin-top:1.5rem">Rates from the <a href="https://sede.agenciatributaria.gob.es/Sede/en_gb/no-residentes/irnr-sin-establecimiento-permanente/tipos-gravamen-irnr-sin-establecimiento-permanente.html" target="_blank" rel="noopener">Spanish tax agency</a> and the Junta de Andalucía, checked December 2026. Tax rules change and depend on your circumstances; this is not tax advice. <span class="ph">[Tax adviser to review before publishing]</span></p>
 
@@ -737,7 +853,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         <details><summary>Can I invest with partners or through my company?</summary><p>Yes. Several investors can co-own a property, or you can invest through a company. We help set it up with your lawyer.</p></details>
         <details><summary>Is Southline a fund?</summary><p>No. We do not pool money or manage a fund. You buy a specific property directly, and we provide the sourcing, project and management services around it.</p></details>
       </div>
-      <div class="cta-band"><p><b>Still have questions?</b> A 20-minute call answers most of them, with no obligation.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+      <div class="cta-band"><p><b>Still have questions?</b> A 20-minute call answers most of them, with no obligation.</p><a class="btn btn-gold" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
     </div>
   </section>
 
@@ -762,7 +878,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         <div><b>Rental demand</b><p>Long summers and a growing number of remote workers support both holiday lets and long lets, in communities that allow them.</p></div>
       </div>
       <p class="note" style="margin-top:1.5rem" id="msrc">Sources: <a href="https://www.theolivepress.es/spain-news/2026/03/10/property-prices-costa-del-sol/" target="_blank" rel="noopener">Olive Press, idealista data, March 2026</a> · <a href="https://www.idealista.com/en/news/property-for-sale-in-spain/2026/02/11/883167-foreign-buyers-near-100-000-home-purchases-in-spain-in-2025" target="_blank" rel="noopener">idealista, Land Registrars data, February 2026</a> · <a href="https://www.aena.es/es/prensa/el-aeropuerto-de-malaga-costa-del-sol-cierra-un-ano-historico-con-mas-de---267-millones-de-pasajeros-y-cerca-de-187.000-operaciones.html" target="_blank" rel="noopener">Aena, January 2026</a>. Asking prices, not sale prices.</p>
-      <div class="cta-band"><p><b>Want the local view on a specific area?</b> We'll share recent sales and what we see on the ground.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+      <div class="cta-band"><p><b>Want the local view on a specific area?</b> We'll share recent sales and what we see on the ground.</p><a class="btn btn-gold" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
     </div>
   </section>
 
@@ -791,7 +907,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         <div><small>Registered office</small><b><span class="ph">[Address, Marbella]</span></b></div>
         <div><small>What we are</small><b>A property services company. Clients buy property directly; we do not pool money or manage a fund. <span class="ph">[Lawyer to confirm wording]</span></b></div>
       </div>
-      <div class="cta-band"><p><b>Meet us.</b> On a call, or in person in Marbella.</p><a class="btn btn-gold magnetic" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
+      <div class="cta-band"><p><b>Meet us.</b> On a call, or in person in Marbella.</p><a class="btn btn-gold" href="#contact">Book a 20-minute call <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>
     </div>
   </section>
 
@@ -855,9 +971,9 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         <p class="lede">Most investors juggle agents, lawyers, architects, builders and letting managers. We bring them under one roof and stay accountable for the result.</p>
       </div>
       <div class="steps">
-        <div class="step reveal glow"><span class="n">1</span><h3>Source &amp; acquire</h3><p>We find homes worth owning, including off-market opportunities, and run the purchase end to end.</p><ul><li>Off-market and agent-network sourcing</li><li>Comparable-sales pricing and offer strategy</li><li>Legal, notary and registry coordinated</li></ul></div>
-        <div class="step reveal glow"><span class="n">2</span><h3>Improve &amp; manage</h3><p>We deliver the works on budget and run the property as an asset, not a second home.</p><ul><li>Architects, permits and contractors managed</li><li>Financing coordination</li><li>Rent, running costs and reporting, monthly</li></ul></div>
-        <div class="step reveal glow"><span class="n">3</span><h3>Plan the exit</h3><p>We review the position with you and act on the decision: sell, refinance or reinvest.</p><ul><li>Market-led pricing on resale</li><li>Tax-efficient timing, with your advisers</li><li>Rollover into the next acquisition</li></ul></div>
+        <div class="step"><span class="n">1</span><h3>Source &amp; acquire</h3><p>We find homes worth owning, including off-market opportunities, and run the purchase end to end.</p><ul><li>Off-market and agent-network sourcing</li><li>Comparable-sales pricing and offer strategy</li><li>Legal, notary and registry coordinated</li></ul></div>
+        <div class="step"><span class="n">2</span><h3>Improve &amp; manage</h3><p>We deliver the works on budget and run the property as an asset, not a second home.</p><ul><li>Architects, permits and contractors managed</li><li>Financing coordination</li><li>Rent, running costs and reporting, monthly</li></ul></div>
+        <div class="step"><span class="n">3</span><h3>Plan the exit</h3><p>We review the position with you and act on the decision: sell, refinance or reinvest.</p><ul><li>Market-led pricing on resale</li><li>Tax-efficient timing, with your advisers</li><li>Rollover into the next acquisition</li></ul></div>
       </div>
     </div>
   </section>
@@ -877,7 +993,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
             <p>We buy homes with clear room for improvement, price the work in full before you commit, and manage the renovation through to sale.</p>
             <div class="ex" data-ex="las-chapas"></div>
             <dl><dt>Suits</dt><dd>Investors seeking capital growth over a defined cycle</dd><dt>Horizon</dt><dd>6–12 months for apartments, 12–18 months for villas, depending on the size of the project and the work needed</dd><dt>Budget</dt><dd>No minimum. You set the budget; we source the property and plan the works to fit it</dd></dl>
-            <a class="btn btn-gold magnetic" href="#contact" data-interest="Value-add">Discuss a renovation <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+            <a class="btn btn-gold" href="#contact" data-interest="Value-add">Discuss a renovation <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
         <article class="strat reveal">
@@ -888,7 +1004,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
             <p>We help you choose the right rental property and run it for you, from setting the rent to planning repairs, with clear reporting on what it earns.</p>
             <div class="ex" data-ex="maestranza"></div>
             <dl><dt>Suits</dt><dd>Investors seeking steady income and a hard asset</dd><dt>Horizon</dt><dd>Long-term, for as long as you choose to hold</dd><dt>Budget</dt><dd>No minimum. You set the budget; we source the property and plan the works to fit it</dd></dl>
-            <a class="btn btn-gold magnetic" href="#contact" data-interest="Long-term ownership">Discuss rental ownership <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+            <a class="btn btn-gold" href="#contact" data-interest="Long-term ownership">Discuss rental ownership <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
           </div>
         </article>
       </div>
@@ -1018,7 +1134,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
         <label>Best time to call<select id="f-time" name="time"><option>Morning (CET)</option><option>Afternoon (CET)</option><option>Evening (CET)</option><option>Any time</option></select></label>
         <label class="full">Message<textarea id="f-msg" name="message" placeholder="Areas, timing, anything we should know."></textarea></label>
         <label class="consent full"><input id="f-consent" type="checkbox" required><span>I agree that Southline Capital may contact me about this enquiry, as set out in the <a href="#privacy">privacy policy</a>.</span></label>
-        <div class="full"><button class="btn btn-ink magnetic" type="submit"><span id="f-submit-t">Book my call</span> <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
+        <div class="full"><button class="btn btn-ink" type="submit"><span id="f-submit-t">Book my call</span> <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
         <p class="next full">We get back to you to confirm a time. Your details are used only to answer you.</p>
         <p class="formmsg" id="formmsg" role="status"></p>
       </form>
@@ -1068,11 +1184,11 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
   addEventListener('scroll',onScroll,{passive:true});onScroll();
 
   // sea lines over hero
-  var c=document.getElementById('sea'),x=c.getContext('2d'),w,h,t=0;
+  var c=document.getElementById('sea')||document.createElement('canvas'),x=c.getContext('2d'),w,h,t=0;
   function size(){var d=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);draw()}
   function draw(){x.clearRect(0,0,w,h);var hz=h*.55,n=26;for(var i=0;i<n;i++){var p=i/n,y0=hz+Math.pow(p,1.7)*(h-hz)*1.05,amp=1+p*9,len=140+p*380;x.beginPath();for(var px=0;px<=w;px+=10){var y=y0+Math.sin(px/len+t*(.6+p)+i)*amp+Math.sin(px/(len*.37)-t*.8+i*2)*amp*.35;px?x.lineTo(px,y):x.moveTo(px,y)}x.strokeStyle='rgba(169,189,200,'+(0.05+p*0.16)+')';x.lineWidth=.6+p*.7;x.stroke()}}
   function loop(){t+=.006;draw();requestAnimationFrame(loop)}
-  addEventListener('resize',size);size();if(!still)requestAnimationFrame(loop);
+  /* animated sea lines removed (Dec 9) */
 
   // magnetic buttons
   if(!still&&matchMedia('(hover:hover)').matches){
@@ -1094,7 +1210,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
 
   // count-up figures (final value is already in the markup)
   function fmt(v,d){return v.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d})}
-  function countUp(scope){if(still)return;[].forEach.call(scope.querySelectorAll('[data-count]'),function(el){var to=parseFloat(el.dataset.count),d=+el.dataset.dec||0,pre=el.dataset.pre||'',suf=el.dataset.suf||'',t0=null;function step(ts){if(!t0)t0=ts;var k=Math.min((ts-t0)/1400,1),e=1-Math.pow(1-k,4);el.textContent=pre+fmt(to*e,d)+suf;if(k<1)requestAnimationFrame(step)}requestAnimationFrame(step)})}
+  function countUp(scope){return;[].forEach.call(scope.querySelectorAll('[data-count]'),function(el){var to=parseFloat(el.dataset.count),d=+el.dataset.dec||0,pre=el.dataset.pre||'',suf=el.dataset.suf||'',t0=null;function step(ts){if(!t0)t0=ts;var k=Math.min((ts-t0)/1400,1),e=1-Math.pow(1-k,4);el.textContent=pre+fmt(to*e,d)+suf;if(k<1)requestAnimationFrame(step)}requestAnimationFrame(step)})}
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){countUp(en.target);io.unobserve(en.target)}})},{threshold:.4});io.observe(document.getElementById('panel-va'))}
 
   // strategy buttons preset the form
@@ -1323,7 +1439,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
     if(still||!veil){document.documentElement.classList.remove('veiled');if(veil)veil.style.display='none'}else{var t0=Date.now();var go=function(){setTimeout(lift,Math.max(0,1300-(Date.now()-t0)))};if(document.readyState==='complete')go();else addEventListener('load',go);setTimeout(lift,3000)}
     addEventListener('load',function(){if(!location.hash)window.scrollTo(0,0)});
     // reveals
-    if(!still&&'IntersectionObserver' in window){
+    if(false){
       var sel='.sec-head h2,.page h1,.page h2,.contact h2';
       var groups='.sec-head>p,.pcard,.pill,.frame,.flow li,.gcard,.mstats>div,.why-grid>div,.protect>div,.values>div,.legalbox>div,.paid .pc,.faq details,.cta-band,.explore,.report,.team .person,.ex-btn,.next3 li,.strategy,.marquee';
       var io2=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var t=en.target;(t.__rvh||[]).concat(t).forEach(function(x){x.classList.add('rv-in')});io2.unobserve(t)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
@@ -1337,7 +1453,7 @@ body.swap .sheen-line{animation:sheenline .9s var(--ease)}
     var lastPage=document.body.classList.contains('sub')?location.hash:'';
     addEventListener('hashchange',function(){var isPage=document.body.classList.contains('sub'),key=isPage?location.hash:'';if(still||key===lastPage){lastPage=key;return}lastPage=key;var b=document.body;b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap');setTimeout(function(){b.classList.remove('swap')},950)});
     // cursor + card tilt (desktop only)
-    if(!still&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+    if(false){
       var c=document.createElement('div');c.className='cur';var d=document.createElement('div');d.className='cur-dot';document.body.appendChild(c);document.body.appendChild(d);
       var mx=-100,my=-100,cx=-100,cy=-100;
       addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;d.style.transform='translate('+mx+'px,'+my+'px)';c.classList.add('on');d.classList.add('on');var t=e.target.closest&&e.target.closest('a,button,summary,select,label,.pcard');c.classList.toggle('big',!!t)},{passive:true});
